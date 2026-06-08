@@ -1207,6 +1207,7 @@
                 "WLD": "#94a3b8"  // Slate Grey
             };
 
+            const indicator = document.getElementById('macro-indicator').value;
             const datasets = seriesList.map(s => {
                 // Map values to matching years index
                 const dataPoints = years.map(yr => {
@@ -1215,7 +1216,7 @@
                 });
 
                 return {
-                    label: getCountryName(s.country),
+                    label: getCountryName(s.country, indicator),
                     data: dataPoints,
                     borderColor: countryColors[s.country] || '#fff',
                     backgroundColor: 'transparent',
@@ -1243,7 +1244,13 @@
                         },
                         y: {
                             grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                            ticks: { 
+                                color: '#94a3b8', 
+                                font: { family: 'Outfit' },
+                                callback: function(value) {
+                                    return formatYAxisTick(value, indicator);
+                                }
+                            }
                         }
                     },
                     plugins: {
@@ -1264,11 +1271,31 @@
             });
         }
 
-        function getCountryName(code) {
+        function formatYAxisTick(value, indicator) {
+            if (indicator === 'wb_gdp_current_usd') {
+                if (Math.abs(value) >= 1e12) return '$' + (value / 1e12).toFixed(1) + ' Trillion';
+                if (Math.abs(value) >= 1e9) return '$' + (value / 1e9).toFixed(1) + ' Billion';
+                if (Math.abs(value) >= 1e6) return '$' + (value / 1e6).toFixed(1) + ' Million';
+                return '$' + value.toLocaleString();
+            }
+            if (indicator === 'wb_population_total') {
+                if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(1) + ' Billion';
+                if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(1) + ' Million';
+                return value.toLocaleString();
+            }
+            if (indicator === 'wb_gdp_growth_annual' || indicator === 'wb_inflation_rate' || 
+                indicator === 'wb_exports_pct_gdp' || indicator === 'imf_unemployment_rate' || 
+                indicator === 'imf_gov_debt_pct_gdp') {
+                return value + '%';
+            }
+            return value;
+        }
+
+        function getCountryName(code, indicator) {
             const names = {
                 "IND": "India (IND)", "USA": "United States (USA)", "CHN": "China (CHN)", 
                 "JPN": "Japan (JPN)", "DEU": "Germany (DEU)", "GBR": "United Kingdom (GBR)",
-                "WLD": "World Average (WLD)"
+                "WLD": indicator === "wb_population_total" ? "World Total (WLD)" : "World Average (WLD)"
             };
             return names[code] || code;
         }
@@ -1355,7 +1382,13 @@
                         },
                         y: {
                             grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                            ticks: { 
+                                color: '#94a3b8', 
+                                font: { family: 'Outfit' },
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
                         }
                     },
                     plugins: {
@@ -1480,7 +1513,13 @@
                         },
                         y: {
                             grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                            ticks: { 
+                                color: '#94a3b8', 
+                                font: { family: 'Outfit' },
+                                callback: function(value) {
+                                    return '₹' + value;
+                                }
+                            }
                         }
                     },
                     plugins: {
@@ -1554,7 +1593,13 @@
                         },
                         y: {
                             grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                            ticks: { 
+                                color: '#94a3b8', 
+                                font: { family: 'Outfit' },
+                                callback: function(value) {
+                                    return (value > 0 ? '+' : '') + value + '%';
+                                }
+                            }
                         }
                     },
                     plugins: {
