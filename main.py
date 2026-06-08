@@ -1988,8 +1988,36 @@ def get_metadata():
     in_gdp = db.get_validated_series("wb_gdp_growth_annual", "IND")
     in_repo = db.get_validated_series("fred_in_repo_rate", "IND")
     
+    # Per-section available year ranges for dual-range sliders
+    infl_years_list = sorted([r["Year"] for r in infl_raw if r.get("Year")]) if infl_raw else years
+    fx_years_list = sorted([r["Year"] for r in fx_raw if r.get("Year")]) if fx_raw else years
+    # Basket years: intersection of inflation + fx data
+    basket_years_list = sorted(set(infl_years_list) & set(fx_years_list)) if (infl_years_list and fx_years_list) else years
+
+    # Calculate min/max years per series and country
+    indicator_ranges = {}
+    with db.get_connection() as conn:
+        cursor = conn.execute("""
+            SELECT series_id, country, MIN(year) as min_yr, MAX(year) as max_yr
+            FROM validated_series
+            GROUP BY series_id, country
+        """)
+        for row in cursor.fetchall():
+            sid = row["series_id"]
+            cnt = row["country"]
+            if sid not in indicator_ranges:
+                indicator_ranges[sid] = {}
+            indicator_ranges[sid][cnt] = {
+                "min": row["min_yr"],
+                "max": row["max_yr"]
+            }
+
     return {
         "years": years,
+        "inflation_years": infl_years_list,
+        "fx_years": fx_years_list,
+        "basket_years": basket_years_list,
+        "indicator_ranges": indicator_ranges,
         "kpis": {
             "in_inflation": in_inf[0] if in_inf else None,
             "us_inflation": us_inf[0] if us_inf else None,

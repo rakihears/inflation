@@ -505,6 +505,128 @@
         .console-log div {
             margin-bottom: 4px;
         }
+        /* Dual Range Slider Component */
+        .dual-range-slider {
+            position: relative;
+            width: 100%;
+            height: 44px;
+            margin: 8px 0;
+        }
+
+        .dual-range-slider .track {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 5px;
+        }
+
+        .dual-range-slider .track-fill {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent), #60a5fa);
+            border-radius: 5px;
+            pointer-events: none;
+            transition: left 0.05s, width 0.05s;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .dual-range-slider input[type="range"] {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            pointer-events: none;
+            margin: 0;
+            z-index: 2;
+            height: 6px;
+        }
+
+        .dual-range-slider input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #1e293b;
+            cursor: pointer;
+            pointer-events: all;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .dual-range-slider input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.7), 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .dual-range-slider input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #1e293b;
+            cursor: pointer;
+            pointer-events: all;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .dual-range-slider input[type="range"]::-moz-range-track {
+            background: transparent;
+        }
+
+        .dual-range-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .dual-range-labels .range-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 45px;
+        }
+
+        .dual-range-labels .range-val.start {
+            text-align: left;
+        }
+
+        .dual-range-labels .range-val.end {
+            text-align: right;
+        }
+
+        .dual-range-labels .range-span {
+            font-size: 12px;
+            color: var(--text-sub);
+            text-align: center;
+            flex: 1;
+        }
+
+        .range-control-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 18px;
+        }
+
+        .range-control-card .range-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
     </style>
 </head>
 <body>
@@ -587,14 +709,19 @@
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="macro-start-yr">Start Year</label>
-                        <input type="number" id="macro-start-yr" class="form-input" value="2000" min="1960" max="2026" onchange="loadMacroData()">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="macro-end-yr">End Year</label>
-                        <input type="number" id="macro-end-yr" class="form-input" value="2024" min="1960" max="2026" onchange="loadMacroData()">
+                    <div class="range-control-card">
+                        <div class="range-title">📅 Year Range</div>
+                        <div class="dual-range-slider" id="macro-range-slider">
+                            <div class="track"></div>
+                            <div class="track-fill" id="macro-track-fill"></div>
+                            <input type="range" id="macro-start-yr" min="1960" max="2026" value="2000">
+                            <input type="range" id="macro-end-yr" min="1960" max="2026" value="2024">
+                        </div>
+                        <div class="dual-range-labels">
+                            <span class="range-val start" id="macro-start-label">2000</span>
+                            <span class="range-span" id="macro-span-label">24 years</span>
+                            <span class="range-val end" id="macro-end-label">2024</span>
+                        </div>
                     </div>
                 </div>
 
@@ -621,21 +748,22 @@
                         <input type="number" id="basket-amt" class="form-input" value="10000" style="width: 180px;" onchange="calculateBasket()">
                     </div>
 
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label for="basket-from-yr">Compare From</label>
-                        <select id="basket-from-yr" class="form-select" style="width: 140px;" onchange="calculateBasket()">
-                            <!-- Generated dynamically -->
-                        </select>
+                    <div class="range-control-card" style="flex: 1; min-width: 280px; margin-bottom: 0;">
+                        <div class="range-title">📅 Comparison Year Range</div>
+                        <div class="dual-range-slider" id="basket-range-slider">
+                            <div class="track"></div>
+                            <div class="track-fill" id="basket-track-fill"></div>
+                            <input type="range" id="basket-from-yr" min="2000" max="2024" value="2000">
+                            <input type="range" id="basket-to-yr" min="2000" max="2024" value="2024">
+                        </div>
+                        <div class="dual-range-labels">
+                            <span class="range-val start" id="basket-from-label">2000</span>
+                            <span class="range-span" id="basket-span-label">24 years</span>
+                            <span class="range-val end" id="basket-to-label">2024</span>
+                        </div>
                     </div>
 
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label for="basket-to-yr">To Year</label>
-                        <select id="basket-to-yr" class="form-select" style="width: 140px;" onchange="calculateBasket()">
-                            <!-- Generated dynamically -->
-                        </select>
-                    </div>
-
-                    <button class="sync-btn" style="height: 42px;" onclick="calculateBasket()">Recalculate Basket</button>
+                    <button class="sync-btn" style="height: 42px; align-self: flex-end;" onclick="calculateBasket()">Recalculate Basket</button>
                 </div>
 
                 <!-- Combined Summary box -->
@@ -733,13 +861,19 @@
                 <!-- Side Panel Control -->
                 <div class="card">
                     <div class="card-title">📈 Inflation Controls</div>
-                    <div class="form-group">
-                        <label for="infl-start-yr">Start Year</label>
-                        <select id="infl-start-yr" class="form-select" onchange="loadInflationHistory()"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="infl-end-yr">End Year</label>
-                        <select id="infl-end-yr" class="form-select" onchange="loadInflationHistory()"></select>
+                    <div class="range-control-card">
+                        <div class="range-title">📅 Inflation Year Range</div>
+                        <div class="dual-range-slider" id="infl-range-slider">
+                            <div class="track"></div>
+                            <div class="track-fill" id="infl-track-fill"></div>
+                            <input type="range" id="infl-start-yr" min="1960" max="2026" value="1960">
+                            <input type="range" id="infl-end-yr" min="1960" max="2026" value="2024">
+                        </div>
+                        <div class="dual-range-labels">
+                            <span class="range-val start" id="infl-start-label">1960</span>
+                            <span class="range-span" id="infl-span-label">64 years</span>
+                            <span class="range-val end" id="infl-end-label">2024</span>
+                        </div>
                     </div>
                     <div style="margin-top: 20px; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px;">
                         <h4 style="font-size: 13px; color: var(--text-sub); text-transform: uppercase;">Average Inflation</h4>
@@ -765,13 +899,19 @@
                 <!-- Side Panel Control -->
                 <div class="card">
                     <div class="card-title">💵 Exchange Rate Controls</div>
-                    <div class="form-group">
-                        <label for="fx-start-yr">Start Year</label>
-                        <select id="fx-start-yr" class="form-select" onchange="loadUsdInrHistory()"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="fx-end-yr">End Year</label>
-                        <select id="fx-end-yr" class="form-select" onchange="loadUsdInrHistory()"></select>
+                    <div class="range-control-card">
+                        <div class="range-title">📅 Exchange Rate Year Range</div>
+                        <div class="dual-range-slider" id="fx-range-slider">
+                            <div class="track"></div>
+                            <div class="track-fill" id="fx-track-fill"></div>
+                            <input type="range" id="fx-start-yr" min="1960" max="2026" value="1960">
+                            <input type="range" id="fx-end-yr" min="1960" max="2026" value="2024">
+                        </div>
+                        <div class="dual-range-labels">
+                            <span class="range-val start" id="fx-start-label">1960</span>
+                            <span class="range-span" id="fx-span-label">64 years</span>
+                            <span class="range-val end" id="fx-end-label">2024</span>
+                        </div>
                     </div>
                     <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px;">
                         <h4 style="font-size: 12px; color: var(--text-sub); text-transform: uppercase;">Average Exchange Rate</h4>
@@ -840,6 +980,159 @@
         let fxRateChartObj = null;
         let fxChangeChartObj = null;
         let yearsList = [];
+        let indicatorRanges = {}; // Map of series_id -> country -> {min, max}
+
+        let macroSlider = null;
+        let basketSlider = null;
+        let inflSlider = null;
+        let fxSlider = null;
+
+        // Custom Dual-Range Slider Initializer Helper
+        function initDualRangeSlider(sliderId, startInputId, endInputId, trackFillId, startLabelId, endLabelId, spanLabelId, callback) {
+            const startInput = document.getElementById(startInputId);
+            const endInput = document.getElementById(endInputId);
+            const trackFill = document.getElementById(trackFillId);
+            const startLabel = document.getElementById(startLabelId);
+            const endLabel = document.getElementById(endLabelId);
+            const spanLabel = document.getElementById(spanLabelId);
+
+            function updateSlider() {
+                let minVal = parseInt(startInput.value);
+                let maxVal = parseInt(endInput.value);
+
+                const min = parseInt(startInput.min) || 1960;
+                const max = parseInt(startInput.max) || 2026;
+                
+                const range = max - min;
+                const pctStart = range > 0 ? ((minVal - min) / range) * 100 : 0;
+                const pctEnd = range > 0 ? ((maxVal - min) / range) * 100 : 100;
+                
+                trackFill.style.left = pctStart + '%';
+                trackFill.style.width = (pctEnd - pctStart) + '%';
+                
+                startLabel.textContent = minVal;
+                endLabel.textContent = maxVal;
+                
+                const yearsDiff = maxVal - minVal;
+                spanLabel.textContent = `${yearsDiff} year${yearsDiff !== 1 ? 's' : ''}`;
+            }
+
+            const adjustZIndex = (e) => {
+                if (e.target === startInput) {
+                    startInput.style.zIndex = '3';
+                    endInput.style.zIndex = '2';
+                } else {
+                    endInput.style.zIndex = '3';
+                    startInput.style.zIndex = '2';
+                }
+            };
+
+            startInput.addEventListener('input', (e) => {
+                adjustZIndex(e);
+                let minVal = parseInt(startInput.value);
+                let maxVal = parseInt(endInput.value);
+                if (minVal > maxVal) {
+                    startInput.value = maxVal;
+                }
+                updateSlider();
+            });
+
+            endInput.addEventListener('input', (e) => {
+                adjustZIndex(e);
+                let minVal = parseInt(startInput.value);
+                let maxVal = parseInt(endInput.value);
+                if (maxVal < minVal) {
+                    endInput.value = minVal;
+                }
+                updateSlider();
+            });
+
+            startInput.addEventListener('mousedown', adjustZIndex);
+            endInput.addEventListener('mousedown', adjustZIndex);
+            startInput.addEventListener('touchstart', adjustZIndex);
+            endInput.addEventListener('touchstart', adjustZIndex);
+
+            startInput.addEventListener('change', () => {
+                if (callback) callback();
+            });
+
+            endInput.addEventListener('change', () => {
+                if (callback) callback();
+            });
+
+            // Initialize track fill and labels
+            updateSlider();
+
+            return {
+                updateBounds: (newMin, newMax, currentStart, currentEnd) => {
+                    if (newMin > newMax) {
+                        const tmp = newMin;
+                        newMin = newMax;
+                        newMax = tmp;
+                    }
+                    
+                    startInput.min = newMin;
+                    startInput.max = newMax;
+                    endInput.min = newMin;
+                    endInput.max = newMax;
+                    
+                    let sVal = currentStart !== undefined ? currentStart : parseInt(startInput.value);
+                    let eVal = currentEnd !== undefined ? currentEnd : parseInt(endInput.value);
+                    
+                    sVal = Math.max(newMin, Math.min(newMax, sVal));
+                    eVal = Math.max(newMin, Math.min(newMax, eVal));
+                    
+                    if (sVal > eVal) {
+                        sVal = eVal;
+                    }
+                    
+                    startInput.value = sVal;
+                    endInput.value = eVal;
+                    
+                    updateSlider();
+                },
+                getValues: () => {
+                    return {
+                        start: parseInt(startInput.value),
+                        end: parseInt(endInput.value)
+                    };
+                }
+            };
+        }
+
+        // Dynamically adjust Macro Trends slider bounds based on selected indicator/countries
+        function adjustMacroSliderBounds() {
+            const indicator = document.getElementById('macro-indicator').value;
+            const checkedCountries = [];
+            document.querySelectorAll('#country-checkboxes input:checked').forEach(cb => {
+                checkedCountries.push(cb.value);
+            });
+
+            let minYear = Infinity;
+            let maxYear = -Infinity;
+
+            if (indicatorRanges[indicator]) {
+                checkedCountries.forEach(cc => {
+                    const range = indicatorRanges[indicator][cc];
+                    if (range) {
+                        if (range.min < minYear) minYear = range.min;
+                        if (range.max > maxYear) maxYear = range.max;
+                    }
+                });
+            }
+
+            if (minYear === Infinity || maxYear === -Infinity || minYear > maxYear) {
+                minYear = yearsList.length > 0 ? yearsList[0] : 1960;
+                maxYear = yearsList.length > 0 ? yearsList[yearsList.length - 1] : 2026;
+            }
+
+            const currentStart = parseInt(document.getElementById('macro-start-yr').value);
+            const currentEnd = parseInt(document.getElementById('macro-end-yr').value);
+
+            macroSlider.updateBounds(minYear, maxYear, currentStart, currentEnd);
+
+            loadMacroData();
+        }
 
         // Switching Tabs
         function switchTab(tabId) {
@@ -860,7 +1153,7 @@
             document.getElementById(`tab-${tabId}`).classList.add('active');
 
             if (tabId === 'macro') {
-                loadMacroData();
+                adjustMacroSliderBounds();
             } else if (tabId === 'basket') {
                 calculateBasket();
             } else if (tabId === 'inflation-hist') {
@@ -892,7 +1185,7 @@
                     status.innerHTML = "Status: Connected (Live)";
                     status.style.color = "var(--green)";
                     
-                    if (activeTab === 'macro') loadMacroData();
+                    if (activeTab === 'macro') adjustMacroSliderBounds();
                     else if (activeTab === 'basket') calculateBasket();
                     else if (activeTab === 'inflation-hist') loadInflationHistory();
                     else if (activeTab === 'usd-inr-hist') loadUsdInrHistory();
@@ -921,70 +1214,63 @@
                 .then(r => r.json())
                 .then(metadata => {
                     yearsList = metadata.years || [];
+                    indicatorRanges = metadata.indicator_ranges || {};
                     logToConsole(`[Init] Years range loaded: ${yearsList[0]} to ${yearsList[yearsList.length - 1]}`);
                     
-                    // Populate basket year select lists
-                    const fromSelect = document.getElementById('basket-from-yr');
-                    const toSelect = document.getElementById('basket-to-yr');
-                    fromSelect.innerHTML = '';
-                    toSelect.innerHTML = '';
+                    // 1. Initialize Macro Trends Slider
+                    macroSlider = initDualRangeSlider(
+                        'macro-range-slider',
+                        'macro-start-yr',
+                        'macro-end-yr',
+                        'macro-track-fill',
+                        'macro-start-label',
+                        'macro-end-label',
+                        'macro-span-label',
+                        loadMacroData
+                    );
+
+                    // 2. Initialize Goods Basket Slider
+                    const basketYears = metadata.basket_years || yearsList;
+                    basketSlider = initDualRangeSlider(
+                        'basket-range-slider',
+                        'basket-from-yr',
+                        'basket-to-yr',
+                        'basket-track-fill',
+                        'basket-from-label',
+                        'basket-to-label',
+                        'basket-span-label',
+                        calculateBasket
+                    );
+                    basketSlider.updateBounds(basketYears[0], basketYears[basketYears.length - 1], 2000, 2024);
+
+                    // 3. Initialize Inflation History Slider
+                    const inflYears = metadata.inflation_years || yearsList;
+                    inflSlider = initDualRangeSlider(
+                        'infl-range-slider',
+                        'infl-start-yr',
+                        'infl-end-yr',
+                        'infl-track-fill',
+                        'infl-start-label',
+                        'infl-end-label',
+                        'infl-span-label',
+                        loadInflationHistory
+                    );
+                    inflSlider.updateBounds(inflYears[0], inflYears[inflYears.length - 1], 1960, 2024);
+
+                    // 4. Initialize USD/INR History Slider
+                    const fxYears = metadata.fx_years || yearsList;
+                    fxSlider = initDualRangeSlider(
+                        'fx-range-slider',
+                        'fx-start-yr',
+                        'fx-end-yr',
+                        'fx-track-fill',
+                        'fx-start-label',
+                        'fx-end-label',
+                        'fx-span-label',
+                        loadUsdInrHistory
+                    );
+                    fxSlider.updateBounds(fxYears[0], fxYears[fxYears.length - 1], 1960, 2024);
                     
-                    // Populate inflation history select lists
-                    const inflFrom = document.getElementById('infl-start-yr');
-                    const inflTo = document.getElementById('infl-end-yr');
-                    inflFrom.innerHTML = '';
-                    inflTo.innerHTML = '';
-
-                    // Populate FX history select lists
-                    const fxFrom = document.getElementById('fx-start-yr');
-                    const fxTo = document.getElementById('fx-end-yr');
-                    fxFrom.innerHTML = '';
-                    fxTo.innerHTML = '';
-                    
-                    yearsList.forEach(yr => {
-                        // Basket Option From
-                        const optFrom = document.createElement('option');
-                        optFrom.value = yr;
-                        optFrom.textContent = yr;
-                        if (yr === 2000) optFrom.selected = true;
-                        fromSelect.appendChild(optFrom);
-
-                        // Inflation Option From
-                        const optInflFrom = document.createElement('option');
-                        optInflFrom.value = yr;
-                        optInflFrom.textContent = yr;
-                        if (yr === 1960) optInflFrom.selected = true;
-                        inflFrom.appendChild(optInflFrom);
-
-                        // FX Option From
-                        const optFxFrom = document.createElement('option');
-                        optFxFrom.value = yr;
-                        optFxFrom.textContent = yr;
-                        if (yr === 1960) optFxFrom.selected = true;
-                        fxFrom.appendChild(optFxFrom);
-
-                        // Basket Option To
-                        const optTo = document.createElement('option');
-                        optTo.value = yr;
-                        optTo.textContent = yr;
-                        if (yr === 2024) optTo.selected = true;
-                        toSelect.appendChild(optTo);
-
-                        // Inflation Option To
-                        const optInflTo = document.createElement('option');
-                        optInflTo.value = yr;
-                        optInflTo.textContent = yr;
-                        if (yr === 2023) optInflTo.selected = true; // max standard WB year
-                        inflTo.appendChild(optInflTo);
-
-                        // FX Option To
-                        const optFxTo = document.createElement('option');
-                        optFxTo.value = yr;
-                        optFxTo.textContent = yr;
-                        if (yr === 2024) optFxTo.selected = true;
-                        fxTo.appendChild(optFxTo);
-                    });
-
                     // Configure KPI year slider
                     const kpiSlider = document.getElementById('kpi-year-slider');
                     if (kpiSlider && yearsList.length > 0) {
@@ -998,8 +1284,14 @@
                         updateKPIs(metadata.kpis);
                     }
                     
-                    // Render first chart
-                    loadMacroData();
+                    // Add listeners for Macro slider bound adjusting
+                    document.getElementById('macro-indicator').addEventListener('change', adjustMacroSliderBounds);
+                    document.querySelectorAll('#country-checkboxes input').forEach(cb => {
+                        cb.addEventListener('change', adjustMacroSliderBounds);
+                    });
+
+                    // Trigger initial render of Macro Trends
+                    adjustMacroSliderBounds();
                 })
                 .catch(err => {
                     logToConsole(`[Init] Failed to load metadata: ${err}`);
