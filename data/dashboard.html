@@ -381,7 +381,7 @@
             border: 1px solid rgba(59, 130, 246, 0.2);
             border-radius: 12px;
             padding: 20px;
-            margin-top: 15px;
+            margin-bottom: 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -527,6 +527,8 @@
         <div class="tab-headers">
             <button class="tab-btn active" onclick="switchTab('macro')">Macro Trends & KPI Indicators</button>
             <button class="tab-btn" onclick="switchTab('basket')">Goods Basket Purchasing Power</button>
+            <button class="tab-btn" onclick="switchTab('inflation-hist')">Inflation History</button>
+            <button class="tab-btn" onclick="switchTab('usd-inr-hist')">USD/INR History</button>
             <button class="tab-btn" onclick="switchTab('health')">System Health & Data Quality Logs</button>
         </div>
 
@@ -619,6 +621,20 @@
                     <button class="sync-btn" style="height: 42px;" onclick="calculateBasket()">Recalculate Basket</button>
                 </div>
 
+                <!-- Combined Summary box -->
+                <div class="basket-summary-card" id="basket-summary-block">
+                    <div>
+                        <h4 id="basket-summary-title">Basket Summary</h4>
+                        <p id="basket-summary-desc" style="font-size: 13px; color: var(--text-sub); margin-top: 5px; max-width: 900px; line-height: 1.4;">
+                            Calculating...
+                        </p>
+                    </div>
+                    <div class="worth-box">
+                        <h3>₹10,000</h3>
+                        <p id="basket-summary-worth-sub" style="font-size: 13px; color: var(--text-sub); margin-top: 5px;">Cash worth</p>
+                    </div>
+                </div>
+
                 <!-- Dynamic 3-Part Calculator KPI Cards -->
                 <div class="kpi-row" id="calc-kpi-row" style="margin-top: 15px; margin-bottom: 25px;">
                     <!-- Card 1: Inflation Impact -->
@@ -691,24 +707,84 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- Combined Summary box -->
-                <div class="basket-summary-card" id="basket-summary-block">
-                    <div>
-                        <h4 id="basket-summary-title">Basket Summary</h4>
-                        <p id="basket-summary-desc" style="font-size: 13px; color: var(--text-sub); margin-top: 5px; max-width: 900px; line-height: 1.4;">
-                            Calculating...
-                        </p>
+        <!-- Tab 3: Inflation History -->
+        <div class="tab-content" id="tab-inflation-hist">
+            <div class="dashboard-grid">
+                <!-- Side Panel Control -->
+                <div class="card">
+                    <div class="card-title">📈 Inflation Controls</div>
+                    <div class="form-group">
+                        <label for="infl-start-yr">Start Year</label>
+                        <select id="infl-start-yr" class="form-select" onchange="loadInflationHistory()"></select>
                     </div>
-                    <div class="worth-box">
-                        <h3>₹10,000</h3>
-                        <p id="basket-summary-worth-sub" style="font-size: 13px; color: var(--text-sub); margin-top: 5px;">Cash worth</p>
+                    <div class="form-group">
+                        <label for="infl-end-yr">End Year</label>
+                        <select id="infl-end-yr" class="form-select" onchange="loadInflationHistory()"></select>
+                    </div>
+                    <div style="margin-top: 20px; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px;">
+                        <h4 style="font-size: 13px; color: var(--text-sub); text-transform: uppercase;">Average Inflation</h4>
+                        <div style="font-size: 20px; font-weight: bold; margin-top: 5px; color: var(--accent);" id="infl-avg-val">0.00%</div>
+                    </div>
+                </div>
+
+                <!-- Main Chart View -->
+                <div class="chart-section">
+                    <div class="card">
+                        <div class="card-title" id="infl-chart-title">India CPI Inflation History</div>
+                        <div class="chart-container" style="position: relative; height: 450px;">
+                            <canvas id="inflationHistoryChart"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Tab 3: Health & Logs -->
+        <!-- Tab 4: USD/INR Rate History -->
+        <div class="tab-content" id="tab-usd-inr-hist">
+            <div class="dashboard-grid">
+                <!-- Side Panel Control -->
+                <div class="card">
+                    <div class="card-title">💵 Exchange Rate Controls</div>
+                    <div class="form-group">
+                        <label for="fx-start-yr">Start Year</label>
+                        <select id="fx-start-yr" class="form-select" onchange="loadUsdInrHistory()"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fx-end-yr">End Year</label>
+                        <select id="fx-end-yr" class="form-select" onchange="loadUsdInrHistory()"></select>
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px;">
+                        <h4 style="font-size: 12px; color: var(--text-sub); text-transform: uppercase;">Average Exchange Rate</h4>
+                        <div style="font-size: 18px; font-weight: bold; margin-top: 2px; color: var(--yellow);" id="fx-avg-rate-val">₹0.00</div>
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px;">
+                        <h4 style="font-size: 12px; color: var(--text-sub); text-transform: uppercase;">Average YoY Change</h4>
+                        <div style="font-size: 18px; font-weight: bold; margin-top: 2px; color: var(--red);" id="fx-avg-change-val">0.00%</div>
+                    </div>
+                </div>
+
+                <!-- Main Chart View -->
+                <div class="chart-section" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="card">
+                        <div class="card-title" id="fx-rate-chart-title">USD/INR Exchange Rate</div>
+                        <div class="chart-container" style="position: relative; height: 250px;">
+                            <canvas id="fxRateChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" id="fx-change-chart-title">YoY Change in INR vs USD (%)</div>
+                        <div class="chart-container" style="position: relative; height: 250px;">
+                            <canvas id="fxChangeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Health & Logs -->
         <div class="tab-content" id="tab-health">
             <div class="logs-grid">
                 <!-- Sync Manifests -->
@@ -743,6 +819,9 @@
         // Global State
         let activeTab = 'macro';
         let currentChart = null;
+        let inflationChartObj = null;
+        let fxRateChartObj = null;
+        let fxChangeChartObj = null;
         let yearsList = [];
 
         // Switching Tabs
@@ -752,7 +831,14 @@
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             
             // Find clicked button
-            const btnIndex = tabId === 'macro' ? 0 : (tabId === 'basket' ? 1 : 2);
+            const btnMap = {
+                'macro': 0,
+                'basket': 1,
+                'inflation-hist': 2,
+                'usd-inr-hist': 3,
+                'health': 4
+            };
+            const btnIndex = btnMap[tabId] !== undefined ? btnMap[tabId] : 0;
             document.querySelectorAll('.tab-btn')[btnIndex].classList.add('active');
             document.getElementById(`tab-${tabId}`).classList.add('active');
 
@@ -760,6 +846,10 @@
                 loadMacroData();
             } else if (tabId === 'basket') {
                 calculateBasket();
+            } else if (tabId === 'inflation-hist') {
+                loadInflationHistory();
+            } else if (tabId === 'usd-inr-hist') {
+                loadUsdInrHistory();
             } else if (tabId === 'health') {
                 loadHealthData();
             }
@@ -787,6 +877,8 @@
                     
                     if (activeTab === 'macro') loadMacroData();
                     else if (activeTab === 'basket') calculateBasket();
+                    else if (activeTab === 'inflation-hist') loadInflationHistory();
+                    else if (activeTab === 'usd-inr-hist') loadUsdInrHistory();
                     else if (activeTab === 'health') loadHealthData();
                 })
                 .catch(err => {
@@ -820,18 +912,60 @@
                     fromSelect.innerHTML = '';
                     toSelect.innerHTML = '';
                     
+                    // Populate inflation history select lists
+                    const inflFrom = document.getElementById('infl-start-yr');
+                    const inflTo = document.getElementById('infl-end-yr');
+                    inflFrom.innerHTML = '';
+                    inflTo.innerHTML = '';
+
+                    // Populate FX history select lists
+                    const fxFrom = document.getElementById('fx-start-yr');
+                    const fxTo = document.getElementById('fx-end-yr');
+                    fxFrom.innerHTML = '';
+                    fxTo.innerHTML = '';
+                    
                     yearsList.forEach(yr => {
+                        // Basket Option From
                         const optFrom = document.createElement('option');
                         optFrom.value = yr;
                         optFrom.textContent = yr;
                         if (yr === 2000) optFrom.selected = true;
                         fromSelect.appendChild(optFrom);
 
+                        // Inflation Option From
+                        const optInflFrom = document.createElement('option');
+                        optInflFrom.value = yr;
+                        optInflFrom.textContent = yr;
+                        if (yr === 1960) optInflFrom.selected = true;
+                        inflFrom.appendChild(optInflFrom);
+
+                        // FX Option From
+                        const optFxFrom = document.createElement('option');
+                        optFxFrom.value = yr;
+                        optFxFrom.textContent = yr;
+                        if (yr === 1960) optFxFrom.selected = true;
+                        fxFrom.appendChild(optFxFrom);
+
+                        // Basket Option To
                         const optTo = document.createElement('option');
                         optTo.value = yr;
                         optTo.textContent = yr;
                         if (yr === 2024) optTo.selected = true;
                         toSelect.appendChild(optTo);
+
+                        // Inflation Option To
+                        const optInflTo = document.createElement('option');
+                        optInflTo.value = yr;
+                        optInflTo.textContent = yr;
+                        if (yr === 2023) optInflTo.selected = true; // max standard WB year
+                        inflTo.appendChild(optInflTo);
+
+                        // FX Option To
+                        const optFxTo = document.createElement('option');
+                        optFxTo.value = yr;
+                        optFxTo.textContent = yr;
+                        if (yr === 2024) optFxTo.selected = true;
+                        fxTo.appendChild(optFxTo);
                     });
 
                     // Build KPIs
@@ -996,6 +1130,324 @@
             return names[code] || code;
         }
 
+        // --- INFLATION HISTORY TAB LOGIC ---
+        function loadInflationHistory() {
+            const startYear = document.getElementById('infl-start-yr').value;
+            const endYear = document.getElementById('infl-end-yr').value;
+            if (parseInt(startYear) >= parseInt(endYear)) {
+                document.getElementById('infl-avg-val').textContent = "0.00%";
+                return;
+            }
+
+            logToConsole(`[Inflation Hist] Querying CPI history from ${startYear} to ${endYear}...`);
+            fetch(`/api/inflation-history?start_year=${startYear}&end_year=${endYear}`)
+                .then(r => r.json())
+                .then(data => {
+                    renderInflationHistoryChart(data);
+                })
+                .catch(err => {
+                    logToConsole(`[Inflation Hist] Error loading history: ${err}`);
+                });
+        }
+
+        function renderInflationHistoryChart(records) {
+            const ctx = document.getElementById('inflationHistoryChart').getContext('2d');
+            if (inflationChartObj) {
+                inflationChartObj.destroy();
+            }
+
+            const years = records.map(r => r.Year);
+            const rates = records.map(r => r.InflationRate);
+
+            if (rates.length === 0) return;
+
+            const sum = rates.reduce((a, b) => a + b, 0);
+            const avg = sum / rates.length;
+            document.getElementById('infl-avg-val').textContent = `${avg.toFixed(2)}%`;
+
+            // Bar colors based on thresholds matching legacy Matplotlib exactly
+            const barColors = rates.map(r => {
+                if (r < 0) return '#10b981';   // Deflation (Green)
+                if (r < 4) return '#86efac';   // Low (Light Green)
+                if (r < 7) return '#eab308';   // Moderate (Yellow)
+                if (r < 10) return '#f97316';  // High (Orange)
+                return '#ef4444';              // Very High (Red)
+            });
+
+            inflationChartObj = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Inflation Rate (%)',
+                            data: rates,
+                            backgroundColor: barColors,
+                            borderColor: 'rgba(255, 255, 255, 0.05)',
+                            borderWidth: 1,
+                            barPercentage: 0.75,
+                            order: 2
+                        },
+                        {
+                            type: 'line',
+                            label: `Average Inflation Line (${avg.toFixed(2)}%)`,
+                            data: Array(years.length).fill(avg),
+                            borderColor: '#3b82f6',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#f8fafc', font: { family: 'Outfit', weight: 'bold' } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            titleFont: { family: 'Outfit', weight: 'bold' },
+                            bodyFont: { family: 'Outfit' },
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y;
+                                    if (context.datasetIndex === 0) {
+                                        let cat = '';
+                                        if (val < 0) cat = 'Deflation (🟢)';
+                                        else if (val < 4) cat = 'Low (🟩)';
+                                        else if (val < 7) cat = 'Moderate (🟡)';
+                                        else if (val < 10) cat = 'High (🟠)';
+                                        else cat = 'Very High (🔴)';
+                                        
+                                        const diff = val - avg;
+                                        const diffSign = diff >= 0 ? '+' : '';
+                                        return [
+                                            `Inflation: ${val.toFixed(2)}%`,
+                                            `Category: ${cat}`,
+                                            `vs Average: ${diffSign}${diff.toFixed(2)} pp`
+                                        ];
+                                    }
+                                    return `Average: ${val.toFixed(2)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- USD/INR HISTORY TAB LOGIC ---
+        function loadUsdInrHistory() {
+            const startYear = document.getElementById('fx-start-yr').value;
+            const endYear = document.getElementById('fx-end-yr').value;
+            if (parseInt(startYear) >= parseInt(endYear)) {
+                document.getElementById('fx-avg-rate-val').textContent = "₹0.00";
+                document.getElementById('fx-avg-change-val').textContent = "0.00%";
+                return;
+            }
+
+            logToConsole(`[USD/INR Hist] Querying FX history from ${startYear} to ${endYear}...`);
+            fetch(`/api/usd-inr-history?start_year=${startYear}&end_year=${endYear}`)
+                .then(r => r.json())
+                .then(data => {
+                    renderUsdInrCharts(data);
+                })
+                .catch(err => {
+                    logToConsole(`[USD/INR Hist] Error loading history: ${err}`);
+                });
+        }
+
+        function renderUsdInrCharts(records) {
+            const ctxRate = document.getElementById('fxRateChart').getContext('2d');
+            const ctxChange = document.getElementById('fxChangeChart').getContext('2d');
+
+            if (fxRateChartObj) fxRateChartObj.destroy();
+            if (fxChangeChartObj) fxChangeChartObj.destroy();
+
+            const years = records.map(r => r.Year);
+            const rates = records.map(r => r.Rate);
+            const changes = records.map(r => r.ChangePercent || 0);
+
+            if (rates.length === 0) return;
+
+            // Compute averages
+            const sumRate = rates.reduce((a, b) => a + b, 0);
+            const avgRate = sumRate / rates.length;
+            document.getElementById('fx-avg-rate-val').textContent = `₹${avgRate.toFixed(2)}`;
+
+            const sumChange = changes.reduce((a, b) => a + b, 0);
+            const avgChange = sumChange / changes.length;
+            const avgChgSign = avgChange >= 0 ? '+' : '';
+            document.getElementById('fx-avg-change-val').textContent = `${avgChgSign}${avgChange.toFixed(2)}%`;
+
+            // Rate Chart
+            fxRateChartObj = new Chart(ctxRate, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Exchange Rate (INR/USD)',
+                            data: rates,
+                            backgroundColor: 'rgba(59, 130, 246, 0.85)',
+                            borderColor: 'transparent',
+                            barPercentage: 0.75,
+                            order: 2
+                        },
+                        {
+                            type: 'line',
+                            label: `Average Rate (₹${avgRate.toFixed(2)})`,
+                            data: Array(years.length).fill(avgRate),
+                            borderColor: '#f97316',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#f8fafc', font: { family: 'Outfit', weight: 'bold' } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            titleFont: { family: 'Outfit', weight: 'bold' },
+                            bodyFont: { family: 'Outfit' },
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y;
+                                    if (context.datasetIndex === 0) {
+                                        const diff = val - avgRate;
+                                        const diffSign = diff >= 0 ? '+' : '';
+                                        return [
+                                            `Rate: 1 USD = ₹${val.toFixed(2)}`,
+                                            `vs Average: ${diffSign}${diff.toFixed(2)}`
+                                        ];
+                                    }
+                                    return `Average: ₹${val.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // YoY Change Chart
+            const changeColors = changes.map(c => c > 0 ? '#ef4444' : '#10b981'); // Red for depreciation, Green for appreciation
+
+            fxChangeChartObj = new Chart(ctxChange, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'YoY Change (%)',
+                            data: changes,
+                            backgroundColor: changeColors,
+                            borderColor: 'transparent',
+                            barPercentage: 0.75,
+                            order: 2
+                        },
+                        {
+                            type: 'line',
+                            label: `Average YoY Change (${avgChgSign}${avgChange.toFixed(2)}%)`,
+                            data: Array(years.length).fill(avgChange),
+                            borderColor: '#3b82f6',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit' } }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#f8fafc', font: { family: 'Outfit', weight: 'bold' } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            titleFont: { family: 'Outfit', weight: 'bold' },
+                            bodyFont: { family: 'Outfit' },
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y;
+                                    if (context.datasetIndex === 0) {
+                                        const trend = val > 0 ? 'Depreciation (INR Weakened 🔴)' : (val < 0 ? 'Appreciation (INR Strengthened 🟢)' : 'Stable');
+                                        const diff = val - avgChange;
+                                        const diffSign = diff >= 0 ? '+' : '';
+                                        return [
+                                            `YoY Shift: ${val > 0 ? '+' : ''}${val.toFixed(2)}%`,
+                                            `Trend: ${trend}`,
+                                            `vs Average: ${diffSign}${diff.toFixed(2)} pp`
+                                        ];
+                                    }
+                                    return `Average YoY Change: ${val.toFixed(2)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
         // Calculate Inflation Basket
         function calculateBasket() {
             const amt = document.getElementById('basket-amt').value;
@@ -1031,39 +1483,79 @@
             // Render 3 Calculator Cards
             if (summary) {
                 // 1. Inflation Impact
-                document.getElementById('calc-c1-val').textContent = `${summary.depr_pct.toFixed(2)}%`;
-                document.getElementById('calc-c1-val').className = 'value color-red';
+                const c1Val = document.getElementById('calc-c1-val');
+                c1Val.textContent = `${summary.depr_pct.toFixed(2)}%`;
+                c1Val.className = 'value color-red';
                 document.getElementById('calc-c1-sub').innerHTML = `
                     Purchasing power LOST | Inflation: <strong>${(summary.inflation_factor).toFixed(2)}&times;</strong><br>
                     (Need ₹${Math.round(summary.inflated_needed).toLocaleString()} in ${toYr} for same buying power)
                 `;
+                const card1 = c1Val.closest('.kpi-block');
+                if (card1) {
+                    card1.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                    card1.style.boxShadow = '0 4px 20px rgba(239, 68, 68, 0.08)';
+                }
 
                 // 2. USD / INR Rate Change
+                const c2Val = document.getElementById('calc-c2-val');
+                const card2 = c2Val.closest('.kpi-block');
                 if (summary.rf && summary.rt) {
                     const diff_col = summary.rate_diff > 0 ? "color-red" : "color-green";
-                    document.getElementById('calc-c2-val').textContent = `₹${summary.rt.toFixed(2)}`;
-                    document.getElementById('calc-c2-val').className = `value`;
+                    c2Val.textContent = `₹${summary.rt.toFixed(2)}`;
+                    c2Val.className = `value ${diff_col}`;
                     document.getElementById('calc-c2-sub').innerHTML = `
                         1 USD = ₹${summary.rf.toFixed(2)} (${fromYr}) &rarr; ₹${summary.rt.toFixed(2)} (${toYr})<br>
                         Rate change: <span class="${diff_col}" style="font-weight:bold;">${summary.rate_diff > 0 ? '+' : ''}${summary.rate_diff.toFixed(2)} (${summary.rate_pct > 0 ? '+' : ''}${summary.rate_pct.toFixed(2)}%)</span>
                     `;
+                    if (card2) {
+                        if (summary.rate_diff > 0) {
+                            card2.style.borderColor = 'rgba(245, 158, 11, 0.4)'; // Amber for INR depreciation
+                            card2.style.boxShadow = '0 4px 20px rgba(245, 158, 11, 0.08)';
+                        } else {
+                            card2.style.borderColor = 'rgba(16, 185, 129, 0.4)'; // Green for INR appreciation
+                            card2.style.boxShadow = '0 4px 20px rgba(16, 185, 129, 0.08)';
+                        }
+                    }
                 } else {
-                    document.getElementById('calc-c2-val').textContent = "N/A";
+                    c2Val.textContent = "N/A";
+                    c2Val.className = "value";
                     document.getElementById('calc-c2-sub').textContent = "Exchange rate data unavailable";
+                    if (card2) {
+                        card2.style.borderColor = '';
+                        card2.style.boxShadow = '';
+                    }
                 }
 
                 // 3. Combined Purchasing Power
+                const c3Val = document.getElementById('calc-c3-val');
+                const card3 = c3Val.closest('.kpi-block');
                 if (summary.rf && summary.rt) {
                     const comb_col = summary.comb_loss < 0 ? "color-red" : "color-green";
-                    document.getElementById('calc-c3-val').textContent = `${summary.comb_loss > 0 ? '+' : ''}${summary.comb_loss.toFixed(2)}%`;
-                    document.getElementById('calc-c3-val').className = `value ${comb_col}`;
+                    c3Val.textContent = `${summary.comb_loss > 0 ? '+' : ''}${summary.comb_loss.toFixed(2)}%`;
+                    c3Val.className = `value ${comb_col}`;
+                    
+                    const adv_col = summary.usd_advantage > 1.0 ? "color-green" : "color-red";
                     document.getElementById('calc-c3-sub').innerHTML = `
                         USD ${summary.usd_orig.toLocaleString()} held &rarr; ₹${summary.usd_inr_now.toLocaleString()} now<br>
-                        Advantage: <strong>${summary.usd_advantage.toFixed(2)}x</strong> average buying worth
+                        Advantage: <strong class="${adv_col}">${summary.usd_advantage.toFixed(2)}x</strong> average buying worth
                     `;
+                    if (card3) {
+                        if (summary.usd_advantage > 1.0) {
+                            card3.style.borderColor = 'rgba(16, 185, 129, 0.4)'; // Green for USD advantage
+                            card3.style.boxShadow = '0 4px 20px rgba(16, 185, 129, 0.08)';
+                        } else {
+                            card3.style.borderColor = 'rgba(239, 68, 68, 0.4)'; // Red if no advantage
+                            card3.style.boxShadow = '0 4px 20px rgba(239, 68, 68, 0.08)';
+                        }
+                    }
                 } else {
-                    document.getElementById('calc-c3-val').textContent = "N/A";
+                    c3Val.textContent = "N/A";
+                    c3Val.className = "value";
                     document.getElementById('calc-c3-sub').textContent = "Combined USD metrics unavailable";
+                    if (card3) {
+                        card3.style.borderColor = '';
+                        card3.style.boxShadow = '';
+                    }
                 }
             }
 

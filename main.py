@@ -2084,6 +2084,26 @@ def get_basket(from_year: int, to_year: int, amount: float = 10000.0):
         "summary": summary
     }
 
+@app.get("/api/inflation-history")
+def get_inflation_history(start_year: int, end_year: int):
+    res = []
+    for r in infl_raw:
+        yr = r.get("Year")
+        if yr and start_year <= yr <= end_year:
+            res.append(r)
+    res.sort(key=lambda x: x["Year"])
+    return res
+
+@app.get("/api/usd-inr-history")
+def get_usd_inr_history(start_year: int, end_year: int):
+    res = []
+    for r in fx_raw:
+        yr = r.get("Year")
+        if yr and start_year <= yr <= end_year:
+            res.append(r)
+    res.sort(key=lambda x: x["Year"])
+    return res
+
 @app.get("/api/validation")
 def get_validation():
     db = EconomyDatabase(DATA_DIR)
@@ -2095,6 +2115,7 @@ def get_validation():
 @app.post("/api/sync")
 def trigger_api_sync():
     sync_database_and_cache()
+    reload_ui_data()
     return {"status": "success"}
 
 
