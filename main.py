@@ -2011,7 +2011,7 @@ def get_series(country: str, indicator: str, start_year: int, end_year: int):
         return [dict(row) for row in cursor.fetchall()]
 
 @app.get("/api/basket")
-def get_basket(from_year: int, to_year: int):
+def get_basket(from_year: int, to_year: int, amount: float = 10000.0):
     rows = basket_comparison(from_year, to_year)
     db = EconomyDatabase(DATA_DIR)
     
@@ -2034,7 +2034,55 @@ def get_basket(from_year: int, to_year: int):
             r["usd_held_val"] = round((pf / rf) * rt, 2)
         else:
             r["usd_held_val"] = None
-    return rows
+            
+    # Calculate overall compounding values for the 3 calculator cards
+    inflated = convert_price_based_on_inflation(amount, from_year, to_year)
+    factor = round(inflated / amount, 3) if amount > 0 else 1.0
+    real_worth = round(amount / factor, 2) if factor > 0 else amount
+    depr_pct = round((real_worth - amount) / amount * 100, 2) if amount > 0 else 0.0
+    
+    summary = {
+        "amount": amount,
+        "from_year": from_year,
+        "to_year": to_year,
+        "inflated_needed": inflated,
+        "inflation_factor": factor,
+        "real_worth": real_worth,
+        "depr_pct": depr_pct,
+        "rf": rf,
+        "rt": rt,
+        "rate_diff": None,
+        "rate_pct": None,
+        "usd_orig": None,
+        "usd_real": None,
+        "comb_loss": None,
+        "usd_inr_now": None,
+        "usd_advantage": None
+    }
+    
+    if rf and rt:
+        rate_diff = round(rt - rf, 2)
+        rate_pct = round(rate_diff / rf * 100, 2)
+        usd_orig = round(amount / rf, 2)
+        usd_real = round(real_worth / rt, 2)
+        comb_loss = round((usd_real - usd_orig) / usd_orig * 100, 2) if usd_orig > 0 else 0.0
+        usd_inr_now = round(usd_orig * rt, 2)
+        usd_advantage = round(usd_inr_now / real_worth, 2) if real_worth > 0 else 1.0
+        
+        summary.update({
+            "rate_diff": rate_diff,
+            "rate_pct": rate_pct,
+            "usd_orig": usd_orig,
+            "usd_real": usd_real,
+            "comb_loss": comb_loss,
+            "usd_inr_now": usd_inr_now,
+            "usd_advantage": usd_advantage
+        })
+        
+    return {
+        "rows": rows,
+        "summary": summary
+    }
 
 @app.get("/api/validation")
 def get_validation():

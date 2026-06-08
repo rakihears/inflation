@@ -619,6 +619,28 @@
                     <button class="sync-btn" style="height: 42px;" onclick="calculateBasket()">Recalculate Basket</button>
                 </div>
 
+                <!-- Dynamic 3-Part Calculator KPI Cards -->
+                <div class="kpi-row" id="calc-kpi-row" style="margin-top: 15px; margin-bottom: 25px;">
+                    <!-- Card 1: Inflation Impact -->
+                    <div class="kpi-block">
+                        <div class="label">Inflation Impact (India CPI)</div>
+                        <div class="value color-red" id="calc-c1-val">-0.00%</div>
+                        <div class="subtext" id="calc-c1-sub">Cash purchasing power lost</div>
+                    </div>
+                    <!-- Card 2: USD / INR Rate Change -->
+                    <div class="kpi-block">
+                        <div class="label">USD / INR Rate Change</div>
+                        <div class="value" id="calc-c2-val">₹0.00</div>
+                        <div class="subtext" id="calc-c2-sub">0.00% change</div>
+                    </div>
+                    <!-- Card 3: Combined Purchasing Power -->
+                    <div class="kpi-block">
+                        <div class="label">Combined Purchasing Power</div>
+                        <div class="value" id="calc-c3-val">0.00%</div>
+                        <div class="subtext" id="calc-c3-sub">USD purchasing power change</div>
+                    </div>
+                </div>
+
                 <div class="calc-grid">
                     <!-- Left: Inflation Goods Basket -->
                     <div class="basket-results-pane">
@@ -987,17 +1009,17 @@
 
             logToConsole(`[Basket] Running goods basket comparison for starting amount INR ${amt} from ${fromYr} to ${toYr}...`);
 
-            fetch(`/api/basket?from_year=${fromYr}&to_year=${toYr}`)
+            fetch(`/api/basket?from_year=${fromYr}&to_year=${toYr}&amount=${amt}`)
                 .then(r => r.json())
                 .then(data => {
-                    renderBasketTables(data, parseFloat(amt), fromYr, toYr);
+                    renderBasketTables(data.rows, parseFloat(amt), fromYr, toYr, data.summary);
                 })
                 .catch(err => {
                     logToConsole(`[Basket] Error calculating basket: ${err}`);
                 });
         }
 
-        function renderBasketTables(comparisonRows, inputAmt, fromYr, toYr) {
+        function renderBasketTables(comparisonRows, inputAmt, fromYr, toYr, summary) {
             const leftTbody = document.getElementById('basket-left-tbody');
             const rightTbody = document.getElementById('basket-right-tbody');
             leftTbody.innerHTML = '';
@@ -1005,6 +1027,45 @@
 
             let totalFrom = 0.0;
             let totalTo = 0.0;
+
+            // Render 3 Calculator Cards
+            if (summary) {
+                // 1. Inflation Impact
+                document.getElementById('calc-c1-val').textContent = `${summary.depr_pct.toFixed(2)}%`;
+                document.getElementById('calc-c1-val').className = 'value color-red';
+                document.getElementById('calc-c1-sub').innerHTML = `
+                    Purchasing power LOST | Inflation: <strong>${(summary.inflation_factor).toFixed(2)}&times;</strong><br>
+                    (Need ₹${Math.round(summary.inflated_needed).toLocaleString()} in ${toYr} for same buying power)
+                `;
+
+                // 2. USD / INR Rate Change
+                if (summary.rf && summary.rt) {
+                    const diff_col = summary.rate_diff > 0 ? "color-red" : "color-green";
+                    document.getElementById('calc-c2-val').textContent = `₹${summary.rt.toFixed(2)}`;
+                    document.getElementById('calc-c2-val').className = `value`;
+                    document.getElementById('calc-c2-sub').innerHTML = `
+                        1 USD = ₹${summary.rf.toFixed(2)} (${fromYr}) &rarr; ₹${summary.rt.toFixed(2)} (${toYr})<br>
+                        Rate change: <span class="${diff_col}" style="font-weight:bold;">${summary.rate_diff > 0 ? '+' : ''}${summary.rate_diff.toFixed(2)} (${summary.rate_pct > 0 ? '+' : ''}${summary.rate_pct.toFixed(2)}%)</span>
+                    `;
+                } else {
+                    document.getElementById('calc-c2-val').textContent = "N/A";
+                    document.getElementById('calc-c2-sub').textContent = "Exchange rate data unavailable";
+                }
+
+                // 3. Combined Purchasing Power
+                if (summary.rf && summary.rt) {
+                    const comb_col = summary.comb_loss < 0 ? "color-red" : "color-green";
+                    document.getElementById('calc-c3-val').textContent = `${summary.comb_loss > 0 ? '+' : ''}${summary.comb_loss.toFixed(2)}%`;
+                    document.getElementById('calc-c3-val').className = `value ${comb_col}`;
+                    document.getElementById('calc-c3-sub').innerHTML = `
+                        USD ${summary.usd_orig.toLocaleString()} held &rarr; ₹${summary.usd_inr_now.toLocaleString()} now<br>
+                        Advantage: <strong>${summary.usd_advantage.toFixed(2)}x</strong> average buying worth
+                    `;
+                } else {
+                    document.getElementById('calc-c3-val').textContent = "N/A";
+                    document.getElementById('calc-c3-sub').textContent = "Combined USD metrics unavailable";
+                }
+            }
 
             comparisonRows.forEach(r => {
                 const pf = r.price_from;
