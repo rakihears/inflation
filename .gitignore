@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+wsl/
+api_sync.log
+inflation_basiclocal/**/__pycache__/
+inflation_basiclocal/**/*.pyc

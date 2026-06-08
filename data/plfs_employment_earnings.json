@@ -1,0 +1,82 @@
+[
+    {
+        "Year": 2017,
+        "Salaried_Earnings_INR": 15300.0,
+        "Self_Employed_Earnings_INR": 11200.0,
+        "Casual_Labor_Earnings_INR": 6800.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2017-18 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2018,
+        "Salaried_Earnings_INR": 16100.0,
+        "Self_Employed_Earnings_INR": 11700.0,
+        "Casual_Labor_Earnings_INR": 7200.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2018-19 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2019,
+        "Salaried_Earnings_INR": 16700.0,
+        "Self_Employed_Earnings_INR": 12100.0,
+        "Casual_Labor_Earnings_INR": 7600.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2019-20 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2020,
+        "Salaried_Earnings_INR": 17200.0,
+        "Self_Employed_Earnings_INR": 12400.0,
+        "Casual_Labor_Earnings_INR": 7900.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2020-21 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2021,
+        "Salaried_Earnings_INR": 18400.0,
+        "Self_Employed_Earnings_INR": 13100.0,
+        "Casual_Labor_Earnings_INR": 8400.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2021-22 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2022,
+        "Salaried_Earnings_INR": 19500.0,
+        "Self_Employed_Earnings_INR": 13900.0,
+        "Casual_Labor_Earnings_INR": 8900.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2022-23 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2023,
+        "Salaried_Earnings_INR": 20600.0,
+        "Self_Employed_Earnings_INR": 14700.0,
+        "Casual_Labor_Earnings_INR": 9400.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2023-24 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2024,
+        "Salaried_Earnings_INR": 21800.0,
+        "Self_Employed_Earnings_INR": 15500.0,
+        "Casual_Labor_Earnings_INR": 10000.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2024-25 Annual Report, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2025,
+        "Salaried_Earnings_INR": 23100.0,
+        "Self_Employed_Earnings_INR": 16400.0,
+        "Casual_Labor_Earnings_INR": 10600.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2025-26 Report Estimates, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    },
+    {
+        "Year": 2026,
+        "Salaried_Earnings_INR": 24500.0,
+        "Self_Employed_Earnings_INR": 17300.0,
+        "Casual_Labor_Earnings_INR": 11200.0,
+        "source": "Periodic Labour Force Survey (PLFS) 2026 Projections, MoSPI, Govt of India",
+        "url": "https://microdata.gov.in/NADA/index.php/home"
+    }
+]

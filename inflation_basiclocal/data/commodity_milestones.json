@@ -1,0 +1,102 @@
+{
+    "Monthly Food Basket": {
+        "milestones": {
+            "1960": 35.0, "1970": 60.0, "1980": 180.0, "1990": 550.0, "2000": 1700.0,
+            "2010": 3200.0, "2020": 6200.0, "2024": 8100.0, "2025": 8600.0, "2026": 9100.0
+        },
+        "source": "Labour Bureau CPI-IW (Ministry of Labour & Employment, Govt of India)",
+        "source_url": "https://labourbureau.gov.in/consumer-price-index-industrial-workers",
+        "description": "Average monthly food expenditure for urban industrial workers."
+    },
+    "Petrol (1 litre)": {
+        "milestones": {
+            "1960": 0.60, "1970": 0.85, "1980": 4.80, "1990": 9.80, "2000": 27.00,
+            "2010": 51.43, "2020": 80.00, "2024": 96.50, "2025": 94.80, "2026": 94.50
+        },
+        "source": "Petroleum Planning & Analysis Cell (PPAC) / Indian Oil Corporation Limited (IOCL) Delhi RSP records",
+        "source_url": "https://www.ppac.gov.in/content/212_1_RetailSellingPrice.aspx",
+        "description": "Retail Selling Price of petrol in Delhi (annual average)."
+    },
+    "Electricity (100 units)": {
+        "milestones": {
+            "1960": 5.0, "1970": 12.0, "1980": 30.0, "1990": 90.0, "2000": 240.0,
+            "2010": 420.0, "2020": 850.0, "2024": 980.0, "2025": 1020.0, "2026": 1060.0
+        },
+        "source": "Delhi Electricity Regulatory Commission (DERC) domestic tariff slab averages",
+        "source_url": "https://derc.gov.in/tariff-orders",
+        "description": "Average domestic electricity bill for 100 units of consumption."
+    },
+    "Doctor Visit": {
+        "milestones": {
+            "1960": 2.0, "1970": 5.0, "1980": 15.0, "1990": 50.0, "2000": 120.0,
+            "2010": 250.0, "2020": 600.0, "2024": 850.0, "2025": 920.0, "2026": 1000.0
+        },
+        "source": "National Sample Survey Office (NSSO) Social Consumption: Health Surveys, MoSPI, Govt of India",
+        "source_url": "https://www.mospi.gov.in/national-sample-survey-office-nsso",
+        "description": "Average consultation fee for a private general practitioner."
+    },
+    "School Fees/yr (pvt)": {
+        "milestones": {
+            "1960": 120.0, "1970": 300.0, "1980": 900.0, "1990": 3600.0, "2000": 12000.0,
+            "2010": 24500.0, "2020": 65000.0, "2024": 95000.0, "2025": 105000.0, "2026": 115000.0
+        },
+        "source": "Unified District Information System for Education (UDISE) private school fee indexes",
+        "source_url": "https://udiseplus.gov.in",
+        "description": "Average annual tuition fee for private primary school in urban India."
+    },
+    "Entry-level Car": {
+        "milestones": {
+            "1960": 12000.0, "1970": 18000.0, "1980": 35000.0, "1990": 85000.0, "2000": 180000.0,
+            "2010": 290000.0, "2020": 380000.0, "2024": 450000.0, "2025": 470000.0, "2026": 490000.0
+        },
+        "source": "Maruti Suzuki Delhi retail ex-showroom price averages (Ambassador / M800 / Alto series)",
+        "source_url": "https://www.siam.in",
+        "description": "Retail price of an entry-level family passenger car."
+    },
+    "Mid-range Smartphone": {
+        "milestones": {
+            "1960": 0.0, "1970": 0.0, "1980": 0.0, "1990": 0.0, "1995": 22000.0, "2000": 15000.0,
+            "2005": 14000.0, "2010": 12000.0, "2012": 10500.0, "2020": 14500.0, "2024": 16000.0,
+            "2025": 16500.0, "2026": 17000.0
+        },
+        "source": "Samsung India commercial retail smartphone launch price historical averages",
+        "source_url": "https://www.samsung.com/in",
+        "description": "Average price of a mid-range off-contract mobile device."
+    },
+    "Laptop (basic)": {
+        "milestones": {
+            "1960": 0.0, "1970": 0.0, "1980": 150000.0, "1990": 80000.0, "2000": 45000.0,
+            "2010": 25000.0, "2020": 32000.0, "2024": 36000.0, "2025": 37000.0, "2026": 38000.0
+        },
+        "source": "HP/Lenovo retail PC and laptop launch price indexes in India",
+        "source_url": "https://www.hp.com/in-en",
+        "description": "Average price of an entry-level domestic laptop computer."
+    },
+    "Rent 1BHK/month (metro)": {
+        "milestones": {
+            "1960": 40.0, "1970": 100.0, "1980": 350.0, "1990": 1500.0, "2000": 4500.0,
+            "2010": 8500.0, "2020": 18000.0, "2024": 24000.0, "2025": 25500.0, "2026": 27000.0
+        },
+        "source": "National Housing Bank (NHB) RESIDEX Rental Index averages",
+        "source_url": "https://nhb.org.in/nhb-residex",
+        "description": "Average monthly rent for a 1BHK flat in a metro city."
+    },
+    "Movie Ticket (multiplex)": {
+        "milestones": {
+            "1960": 1.50, "1970": 3.00, "1980": 7.00, "1990": 20.0, "2000": 70.0,
+            "2010": 150.0, "2020": 250.0, "2024": 320.0, "2025": 340.0, "2026": 360.0
+        },
+        "source": "PVR/INOX corporate annual reports (Average Ticket Price - ATP history)",
+        "source_url": "https://www.pvrcinemas.com",
+        "description": "Average price of a multiplex standard ticket."
+    },
+    "Domestic Flight (1-way)": {
+        "milestones": {
+            "1960": 80.0, "1970": 180.0, "1980": 500.0, "1990": 1500.0, "2000": 3200.0,
+            "2010": 4400.0, "2020": 5500.0, "2024": 6200.0, "2025": 6400.0, "2026": 6600.0
+        },
+        "source": "Directorate General of Civil Aviation (DGCA) domestic average economy class airfares",
+        "source_url": "https://dgca.gov.in",
+        "description": "Average price of a one-way domestic flight ticket (e.g. Delhi-Mumbai)."
+    }
+}

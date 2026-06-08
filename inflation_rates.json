@@ -1,0 +1,262 @@
+[
+    {
+        "Year": 2024,
+        "InflationRate": 4.95
+    },
+    {
+        "Year": 2023,
+        "InflationRate": 5.65
+    },
+    {
+        "Year": 2022,
+        "InflationRate": 6.7
+    },
+    {
+        "Year": 2021,
+        "InflationRate": 5.13
+    },
+    {
+        "Year": 2020,
+        "InflationRate": 6.62
+    },
+    {
+        "Year": 2019,
+        "InflationRate": 3.73
+    },
+    {
+        "Year": 2018,
+        "InflationRate": 3.94
+    },
+    {
+        "Year": 2017,
+        "InflationRate": 3.33
+    },
+    {
+        "Year": 2016,
+        "InflationRate": 4.95
+    },
+    {
+        "Year": 2015,
+        "InflationRate": 4.91
+    },
+    {
+        "Year": 2014,
+        "InflationRate": 6.67
+    },
+    {
+        "Year": 2013,
+        "InflationRate": 10.02
+    },
+    {
+        "Year": 2012,
+        "InflationRate": 9.48
+    },
+    {
+        "Year": 2011,
+        "InflationRate": 8.91
+    },
+    {
+        "Year": 2010,
+        "InflationRate": 11.99
+    },
+    {
+        "Year": 2009,
+        "InflationRate": 10.88
+    },
+    {
+        "Year": 2008,
+        "InflationRate": 8.35
+    },
+    {
+        "Year": 2007,
+        "InflationRate": 6.37
+    },
+    {
+        "Year": 2006,
+        "InflationRate": 5.8
+    },
+    {
+        "Year": 2005,
+        "InflationRate": 4.25
+    },
+    {
+        "Year": 2004,
+        "InflationRate": 3.77
+    },
+    {
+        "Year": 2003,
+        "InflationRate": 3.81
+    },
+    {
+        "Year": 2002,
+        "InflationRate": 4.3
+    },
+    {
+        "Year": 2001,
+        "InflationRate": 3.78
+    },
+    {
+        "Year": 2000,
+        "InflationRate": 4.01
+    },
+    {
+        "Year": 1999,
+        "InflationRate": 4.67
+    },
+    {
+        "Year": 1998,
+        "InflationRate": 13.23
+    },
+    {
+        "Year": 1997,
+        "InflationRate": 7.16
+    },
+    {
+        "Year": 1996,
+        "InflationRate": 8.98
+    },
+    {
+        "Year": 1995,
+        "InflationRate": 10.22
+    },
+    {
+        "Year": 1994,
+        "InflationRate": 10.25
+    },
+    {
+        "Year": 1993,
+        "InflationRate": 6.33
+    },
+    {
+        "Year": 1992,
+        "InflationRate": 11.79
+    },
+    {
+        "Year": 1991,
+        "InflationRate": 13.87
+    },
+    {
+        "Year": 1990,
+        "InflationRate": 8.97
+    },
+    {
+        "Year": 1989,
+        "InflationRate": 7.07
+    },
+    {
+        "Year": 1988,
+        "InflationRate": 9.38
+    },
+    {
+        "Year": 1987,
+        "InflationRate": 8.8
+    },
+    {
+        "Year": 1986,
+        "InflationRate": 8.73
+    },
+    {
+        "Year": 1985,
+        "InflationRate": 5.56
+    },
+    {
+        "Year": 1984,
+        "InflationRate": 8.32
+    },
+    {
+        "Year": 1983,
+        "InflationRate": 11.87
+    },
+    {
+        "Year": 1982,
+        "InflationRate": 7.89
+    },
+    {
+        "Year": 1981,
+        "InflationRate": 13.11
+    },
+    {
+        "Year": 1980,
+        "InflationRate": 11.35
+    },
+    {
+        "Year": 1979,
+        "InflationRate": 6.28
+    },
+    {
+        "Year": 1978,
+        "InflationRate": 2.52
+    },
+    {
+        "Year": 1977,
+        "InflationRate": 8.31
+    },
+    {
+        "Year": 1976,
+        "InflationRate": -7.63
+    },
+    {
+        "Year": 1975,
+        "InflationRate": 5.75
+    },
+    {
+        "Year": 1974,
+        "InflationRate": 28.6
+    },
+    {
+        "Year": 1973,
+        "InflationRate": 16.94
+    },
+    {
+        "Year": 1972,
+        "InflationRate": 6.44
+    },
+    {
+        "Year": 1971,
+        "InflationRate": 3.08
+    },
+    {
+        "Year": 1970,
+        "InflationRate": 5.09
+    },
+    {
+        "Year": 1969,
+        "InflationRate": -0.58
+    },
+    {
+        "Year": 1968,
+        "InflationRate": 3.24
+    },
+    {
+        "Year": 1967,
+        "InflationRate": 13.06
+    },
+    {
+        "Year": 1966,
+        "InflationRate": 10.8
+    },
+    {
+        "Year": 1965,
+        "InflationRate": 9.47
+    },
+    {
+        "Year": 1964,
+        "InflationRate": 13.36
+    },
+    {
+        "Year": 1963,
+        "InflationRate": 2.95
+    },
+    {
+        "Year": 1962,
+        "InflationRate": 3.63
+    },
+    {
+        "Year": 1961,
+        "InflationRate": 1.7
+    },
+    {
+        "Year": 1960,
+        "InflationRate": 1.78
+    }
+]

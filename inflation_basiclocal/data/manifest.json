@@ -1,0 +1,148 @@
+{
+    "datasets": {
+        "inflation_rates": {
+            "source": "World Bank, World Development Indicators (FP.CPI.TOTL.ZG)",
+            "description": "India CPI Inflation Rate (annual %)",
+            "cache_file": "cache/inflation_rates.json",
+            "last_synced": "2026-06-08T07:33:18.647065+00:00",
+            "last_changed": "2026-06-07T06:31:57.559951Z",
+            "current_version": 1,
+            "data_hash": "67134b380d85b62a90d3b73f82c6c54afdddc00424fe1be1f15b79af54d06fe9",
+            "record_count": 65
+        },
+        "cpi_index": {
+            "source": "World Bank, World Development Indicators (FP.CPI.TOTL)",
+            "description": "India CPI Total Index (2010 = 100)",
+            "cache_file": "cache/cpi_index.json",
+            "last_synced": "2026-06-08T07:33:19.532049+00:00",
+            "last_changed": "2026-06-07T06:31:57.662466Z",
+            "current_version": 1,
+            "data_hash": "7c97431fcf3e7f72977e6413d599c4d703881595058ab3e0e99d3e1307cc1444",
+            "record_count": 65
+        },
+        "usd_inr_rates": {
+            "source": "Frankfurter API (European Central Bank reference rates)",
+            "description": "USD/INR Annual Average Exchange Rate",
+            "cache_file": "cache/usd_inr_rates.json",
+            "last_synced": "2026-06-08T07:33:19.662223+00:00",
+            "last_changed": "2026-06-08T05:02:08.974517+00:00",
+            "current_version": 3,
+            "data_hash": "facc08bf6fadb39c756101d04af2706622e137ef9cf59553ff58bf58120fd465",
+            "record_count": 67
+        },
+        "usd_inr_latest": {
+            "source": "Frankfurter API (European Central Bank reference rates)",
+            "description": "USD/INR Latest Exchange Rate",
+            "cache_file": "cache/usd_inr_latest.json",
+            "last_synced": "2026-06-08T07:33:19.742922+00:00",
+            "last_changed": "2026-06-07T06:32:00.317060Z",
+            "current_version": 1,
+            "data_hash": "7bf802a2cc49ee413bed63892309a786cc399653d627f2774dd886e7bf6b3855",
+            "record_count": 1
+        },
+        "gold_prices_usd": {
+            "source": "datasets/gold-prices on GitHub (sourced from ICE Benchmark Administration / LBMA)",
+            "description": "Gold Price Monthly (USD per troy ounce)",
+            "cache_file": "cache/gold_prices_usd.json",
+            "last_synced": "2026-06-08T07:33:19.799147+00:00",
+            "last_changed": "2026-06-07T06:32:00.619205Z",
+            "current_version": 1,
+            "data_hash": "df6356f03b59866fc0d3b4072dd6205139f4eb9008c42ae9a9136ab6478c6537",
+            "record_count": 2321
+        },
+        "food_prod_index": {
+            "source": "World Bank, World Development Indicators (AG.PRD.FOOD.XD)",
+            "description": "India Food Production Index (2014-2016 = 100)",
+            "cache_file": "cache/food_prod_index.json",
+            "last_synced": "2026-06-08T07:33:19.915860+00:00",
+            "last_changed": "2026-06-07T06:32:00.800241Z",
+            "current_version": 1,
+            "data_hash": "07e5fe7152a48b37f522d314a2237062a5ea8477b8771e8317d6b3b4c3bce939",
+            "record_count": 62
+        },
+        "health_expenditure": {
+            "source": "World Bank, World Development Indicators (SH.XPD.CHEX.PC.CD)",
+            "description": "India Health Expenditure per Capita (current USD)",
+            "cache_file": "cache/health_expenditure.json",
+            "last_synced": "2026-06-08T07:33:20.050121+00:00",
+            "last_changed": "2026-06-07T06:32:01.334208Z",
+            "current_version": 1,
+            "data_hash": "229d52e59b0e47eb026c9b9b9f7eab59ce87034b04fa4e224a0797d7a1f300c4",
+            "record_count": 24
+        },
+        "energy_use": {
+            "source": "World Bank, World Development Indicators (EG.USE.PCAP.KG.OE)",
+            "description": "India Energy Use per Capita (kg of oil equivalent)",
+            "cache_file": "cache/energy_use.json",
+            "last_synced": "2026-06-08T07:33:20.161509+00:00",
+            "last_changed": "2026-06-07T06:32:01.705329Z",
+            "current_version": 1,
+            "data_hash": "5a7b98235bd03f13c4edbc6a2b5fb4210f2260d5a0c59a152290d38b3a6212a2",
+            "record_count": 34
+        },
+        "gold_prices_inr": {
+            "source": "Derived from cached API data",
+            "description": "Derived dataset: gold_prices_inr",
+            "cache_file": "cache/gold_prices_inr.json",
+            "last_synced": "2026-06-08T07:33:20.464314+00:00",
+            "last_changed": "2026-06-08T05:02:10.062205+00:00",
+            "current_version": 3,
+            "data_hash": "0f6067c715996767c1e130305e602a83310d4f5b166c9bab3c26a60267c14f39",
+            "record_count": 67
+        },
+        "imf_weo_inflation": {
+            "source": "IMF World Economic Outlook (PCPIPCH)",
+            "description": "India CPI Inflation Rate — IMF WEO (annual %, incl. estimates)",
+            "cache_file": "cache/imf_weo_inflation.json",
+            "last_synced": "2026-06-08T07:33:19.440254+00:00",
+            "last_changed": "2026-06-07T06:40:29.656638+00:00",
+            "current_version": 1,
+            "data_hash": "5115fafafbdbddca8afffebc77056079dd890ea01a9182449e60a3c289c66328",
+            "record_count": 52
+        },
+        "plfs_employment_earnings": {
+            "source": "Periodic Labour Force Survey (PLFS) Annual Reports, MoSPI, Govt of India",
+            "description": "Average Monthly Earnings by Primary Employment Groups (INR)",
+            "cache_file": "cache/plfs_employment_earnings.json",
+            "last_synced": "2026-06-08T07:33:20.462086+00:00",
+            "last_changed": "2026-06-08T06:26:23.902510+00:00",
+            "current_version": 1,
+            "data_hash": "55a92fe6b20c33b13cd632da72082337842191c19289361dfb7868e30d65b967",
+            "record_count": 10
+        },
+        "wrri_rural_wages": {
+            "source": "Wage Rates in Rural India (WRRI) Publications, Labour Bureau, Govt of India",
+            "description": "Average Daily Wage Rates for Rural Occupations (INR)",
+            "cache_file": "cache/wrri_rural_wages.json",
+            "last_synced": "2026-06-08T07:33:20.462598+00:00",
+            "last_changed": "2026-06-08T06:26:23.915113+00:00",
+            "current_version": 1,
+            "data_hash": "1b1a14739c05e9f6da0e9c7c70e277abfaab966ff03a5edfa305aef2104cf342",
+            "record_count": 8
+        },
+        "gni_per_capita": {
+            "source": "World Bank National Accounts (NY.GNP.PCAP.CN)",
+            "description": "India GNI per Capita (current INR)",
+            "cache_file": "cache/gni_per_capita.json",
+            "last_synced": "2026-06-08T07:33:20.273832+00:00",
+            "last_changed": "2026-06-08T06:42:18.608495+00:00",
+            "current_version": 1,
+            "data_hash": "73cd67006a691d0a642fe81fa1dbd550c70edd3c21fe546993519551573c5f27",
+            "record_count": 65
+        },
+        "broad_money_growth": {
+            "source": "World Bank, World Development Indicators (FM.LBL.BMNY.ZG)",
+            "description": "India Broad Money M3 Growth (annual %)",
+            "cache_file": "cache/broad_money_growth.json",
+            "last_synced": "2026-06-08T07:33:20.460588+00:00",
+            "last_changed": "2026-06-08T06:42:19.044322+00:00",
+            "current_version": 1,
+            "data_hash": "28d4dc827d5b95119922007ad248ec31a50de0cf240c7e4371b1d3bc80f335b4",
+            "record_count": 61
+        }
+    },
+    "sync_config": {
+        "interval_hours": 24,
+        "last_full_sync": "2026-06-08T07:33:20.464878+00:00"
+    }
+}

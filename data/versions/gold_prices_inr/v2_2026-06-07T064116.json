@@ -1,0 +1,538 @@
+[
+    {
+        "Year": 2026,
+        "PriceINR_gram": 14285.1,
+        "PriceUSD_oz": 4787.38,
+        "FX_rate": 92.81,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2025,
+        "PriceINR_gram": 9645.1,
+        "PriceUSD_oz": 3441.51,
+        "FX_rate": 87.17,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2024,
+        "PriceINR_gram": 6423.03,
+        "PriceUSD_oz": 2387.7,
+        "FX_rate": 83.67,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2023,
+        "PriceINR_gram": 5158.43,
+        "PriceUSD_oz": 1942.67,
+        "FX_rate": 82.59,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2022,
+        "PriceINR_gram": 4551.94,
+        "PriceUSD_oz": 1800.6,
+        "FX_rate": 78.63,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2021,
+        "PriceINR_gram": 4278.12,
+        "PriceUSD_oz": 1799.63,
+        "FX_rate": 73.94,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2020,
+        "PriceINR_gram": 4217.96,
+        "PriceUSD_oz": 1770.25,
+        "FX_rate": 74.11,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2019,
+        "PriceINR_gram": 3153.14,
+        "PriceUSD_oz": 1392.5,
+        "FX_rate": 70.43,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2018,
+        "PriceINR_gram": 2793.22,
+        "PriceUSD_oz": 1269.23,
+        "FX_rate": 68.45,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2017,
+        "PriceINR_gram": 2633.3,
+        "PriceUSD_oz": 1257.56,
+        "FX_rate": 65.13,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2016,
+        "PriceINR_gram": 2698.48,
+        "PriceUSD_oz": 1248.99,
+        "FX_rate": 67.2,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2015,
+        "PriceINR_gram": 2394.94,
+        "PriceUSD_oz": 1160.66,
+        "FX_rate": 64.18,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2014,
+        "PriceINR_gram": 2482.86,
+        "PriceUSD_oz": 1265.58,
+        "FX_rate": 61.02,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2013,
+        "PriceINR_gram": 2661.05,
+        "PriceUSD_oz": 1411.46,
+        "FX_rate": 58.64,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2012,
+        "PriceINR_gram": 2867.92,
+        "PriceUSD_oz": 1669.52,
+        "FX_rate": 53.43,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2011,
+        "PriceINR_gram": 2355.06,
+        "PriceUSD_oz": 1569.21,
+        "FX_rate": 46.68,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2010,
+        "PriceINR_gram": 1800.17,
+        "PriceUSD_oz": 1224.66,
+        "FX_rate": 45.72,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2009,
+        "PriceINR_gram": 1512.78,
+        "PriceUSD_oz": 972.97,
+        "FX_rate": 48.36,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2008,
+        "PriceINR_gram": 1217.73,
+        "PriceUSD_oz": 871.71,
+        "FX_rate": 43.45,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2007,
+        "PriceINR_gram": 923.55,
+        "PriceUSD_oz": 696.72,
+        "FX_rate": 41.23,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2006,
+        "PriceINR_gram": 879.4,
+        "PriceUSD_oz": 604.34,
+        "FX_rate": 45.26,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2005,
+        "PriceINR_gram": 630.43,
+        "PriceUSD_oz": 444.84,
+        "FX_rate": 44.08,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2004,
+        "PriceINR_gram": 595.59,
+        "PriceUSD_oz": 409.21,
+        "FX_rate": 45.27,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2003,
+        "PriceINR_gram": 543.92,
+        "PriceUSD_oz": 363.51,
+        "FX_rate": 46.54,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2002,
+        "PriceINR_gram": 484.14,
+        "PriceUSD_oz": 309.97,
+        "FX_rate": 48.58,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2001,
+        "PriceINR_gram": 410.97,
+        "PriceUSD_oz": 270.99,
+        "FX_rate": 47.17,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 2000,
+        "PriceINR_gram": 403.61,
+        "PriceUSD_oz": 279.03,
+        "FX_rate": 44.99,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1999,
+        "PriceINR_gram": 385.93,
+        "PriceUSD_oz": 278.77,
+        "FX_rate": 43.06,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1998,
+        "PriceINR_gram": 390.21,
+        "PriceUSD_oz": 294.16,
+        "FX_rate": 41.26,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1997,
+        "PriceINR_gram": 386.52,
+        "PriceUSD_oz": 331.1,
+        "FX_rate": 36.31,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1996,
+        "PriceINR_gram": 441.63,
+        "PriceUSD_oz": 387.7,
+        "FX_rate": 35.43,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1995,
+        "PriceINR_gram": 400.54,
+        "PriceUSD_oz": 384.16,
+        "FX_rate": 32.43,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1994,
+        "PriceINR_gram": 387.3,
+        "PriceUSD_oz": 384.01,
+        "FX_rate": 31.37,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1993,
+        "PriceINR_gram": 352.67,
+        "PriceUSD_oz": 359.77,
+        "FX_rate": 30.49,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1992,
+        "PriceINR_gram": 286.45,
+        "PriceUSD_oz": 343.73,
+        "FX_rate": 25.92,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1991,
+        "PriceINR_gram": 264.79,
+        "PriceUSD_oz": 362.18,
+        "FX_rate": 22.74,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1990,
+        "PriceINR_gram": 215.75,
+        "PriceUSD_oz": 383.47,
+        "FX_rate": 17.5,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1989,
+        "PriceINR_gram": 199.03,
+        "PriceUSD_oz": 381.43,
+        "FX_rate": 16.23,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1988,
+        "PriceINR_gram": 195.6,
+        "PriceUSD_oz": 437.05,
+        "FX_rate": 13.92,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1987,
+        "PriceINR_gram": 186.03,
+        "PriceUSD_oz": 446.47,
+        "FX_rate": 12.96,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1986,
+        "PriceINR_gram": 149.07,
+        "PriceUSD_oz": 367.69,
+        "FX_rate": 12.61,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1985,
+        "PriceINR_gram": 126.54,
+        "PriceUSD_oz": 317.91,
+        "FX_rate": 12.38,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1984,
+        "PriceINR_gram": 131.66,
+        "PriceUSD_oz": 360.48,
+        "FX_rate": 11.36,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1983,
+        "PriceINR_gram": 137.2,
+        "PriceUSD_oz": 422.53,
+        "FX_rate": 10.1,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1982,
+        "PriceINR_gram": 114.3,
+        "PriceUSD_oz": 375.8,
+        "FX_rate": 9.46,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1981,
+        "PriceINR_gram": 128.01,
+        "PriceUSD_oz": 459.75,
+        "FX_rate": 8.66,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1980,
+        "PriceINR_gram": 153.61,
+        "PriceUSD_oz": 607.86,
+        "FX_rate": 7.86,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1979,
+        "PriceINR_gram": 80.16,
+        "PriceUSD_oz": 306.67,
+        "FX_rate": 8.13,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1978,
+        "PriceINR_gram": 50.88,
+        "PriceUSD_oz": 193.24,
+        "FX_rate": 8.19,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1977,
+        "PriceINR_gram": 41.51,
+        "PriceUSD_oz": 147.72,
+        "FX_rate": 8.74,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1976,
+        "PriceINR_gram": 35.96,
+        "PriceUSD_oz": 124.82,
+        "FX_rate": 8.96,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1975,
+        "PriceINR_gram": 43.39,
+        "PriceUSD_oz": 161.03,
+        "FX_rate": 8.38,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1974,
+        "PriceINR_gram": 41.47,
+        "PriceUSD_oz": 159.25,
+        "FX_rate": 8.1,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1973,
+        "PriceINR_gram": 24.22,
+        "PriceUSD_oz": 97.33,
+        "FX_rate": 7.74,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1972,
+        "PriceINR_gram": 14.19,
+        "PriceUSD_oz": 58.16,
+        "FX_rate": 7.59,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1971,
+        "PriceINR_gram": 9.84,
+        "PriceUSD_oz": 40.8,
+        "FX_rate": 7.5,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1970,
+        "PriceINR_gram": 8.67,
+        "PriceUSD_oz": 35.94,
+        "FX_rate": 7.5,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1969,
+        "PriceINR_gram": 9.91,
+        "PriceUSD_oz": 41.08,
+        "FX_rate": 7.5,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1968,
+        "PriceINR_gram": 5.96,
+        "PriceUSD_oz": 38.93,
+        "FX_rate": 4.76,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1967,
+        "PriceINR_gram": 8.43,
+        "PriceUSD_oz": 34.95,
+        "FX_rate": 7.5,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1966,
+        "PriceINR_gram": 8.47,
+        "PriceUSD_oz": 35.13,
+        "FX_rate": 7.5,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1965,
+        "PriceINR_gram": 5.37,
+        "PriceUSD_oz": 35.12,
+        "FX_rate": 4.76,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1964,
+        "PriceINR_gram": 5.37,
+        "PriceUSD_oz": 35.1,
+        "FX_rate": 4.76,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1963,
+        "PriceINR_gram": 5.37,
+        "PriceUSD_oz": 35.09,
+        "FX_rate": 4.76,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1962,
+        "PriceINR_gram": 5.39,
+        "PriceUSD_oz": 35.23,
+        "FX_rate": 4.76,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1961,
+        "PriceINR_gram": 5.39,
+        "PriceUSD_oz": 35.25,
+        "FX_rate": 4.76,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    },
+    {
+        "Year": 1960,
+        "PriceINR_gram": 5.4,
+        "PriceUSD_oz": 35.27,
+        "FX_rate": 4.76,
+        "method": "api_derived",
+        "sources": "LBMA gold price + ECB/Frankfurter FX rate"
+    }
+]
