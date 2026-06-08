@@ -2104,6 +2104,42 @@ def get_usd_inr_history(start_year: int, end_year: int):
     res.sort(key=lambda x: x["Year"])
     return res
 
+@app.get("/api/kpis")
+def get_kpis(year: int):
+    db = EconomyDatabase(DATA_DIR)
+    
+    def get_val_for_year(series_id: str, country: str, yr: int):
+        with db.get_connection() as conn:
+            cursor = conn.execute("""
+                SELECT value as Value, source FROM validated_series 
+                WHERE series_id = ? AND country = ? AND year = ?
+            """, (series_id, country, yr))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+    in_inf = get_val_for_year("wb_inflation_rate", "IND", year)
+    us_inf = get_val_for_year("wb_inflation_rate", "USA", year)
+    in_gdp = get_val_for_year("wb_gdp_growth_annual", "IND", year)
+    in_repo = get_val_for_year("fred_in_repo_rate", "IND", year)
+    
+    # USD/INR YoY Depreciation % from fx_raw/fx_data in memory
+    fx_entry = fx_data.get(year)
+    usd_depr = None
+    if fx_entry:
+        usd_depr = {
+            "Value": fx_entry.get("ChangePercent"),
+            "source": "Frankfurter API / Frankfurter cache"
+        }
+        
+    return {
+        "year": year,
+        "in_inflation": in_inf,
+        "us_inflation": us_inf,
+        "in_gdp": in_gdp,
+        "in_repo": in_repo,
+        "usd_depr": usd_depr
+    }
+
 @app.get("/api/validation")
 def get_validation():
     db = EconomyDatabase(DATA_DIR)

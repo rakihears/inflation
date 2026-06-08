@@ -534,6 +534,23 @@
 
         <!-- Tab 1: Macro Trends -->
         <div class="tab-content active" id="tab-macro">
+            <!-- Year Selector Slider Card -->
+            <div class="card" style="margin-bottom: 25px; padding: 15px 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span style="font-size: 24px;">📅</span>
+                        <div>
+                            <h4 style="font-size: 14px; font-weight: 600; text-transform: uppercase; color: var(--text-sub);">Macro Snapshot Year Selector</h4>
+                            <p style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Slide to view historical snapshot metrics across all top cards below</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 20px; flex-grow: 1; max-width: 600px;">
+                        <input type="range" id="kpi-year-slider" min="1960" max="2026" value="2024" style="flex-grow: 1; height: 6px; background: var(--border-color); border-radius: 5px; outline: none; cursor: pointer;" oninput="updateKpiYear(this.value)">
+                        <span id="kpi-slider-val" style="font-size: 24px; font-weight: 700; color: var(--accent); min-width: 60px; text-align: right;">2024</span>
+                    </div>
+                </div>
+            </div>
+
             <div class="kpi-row" id="kpi-container">
                 <!-- Dynamic KPI blocks go here -->
             </div>
@@ -968,8 +985,18 @@
                         fxTo.appendChild(optFxTo);
                     });
 
-                    // Build KPIs
-                    updateKPIs(metadata.kpis);
+                    // Configure KPI year slider
+                    const kpiSlider = document.getElementById('kpi-year-slider');
+                    if (kpiSlider && yearsList.length > 0) {
+                        kpiSlider.min = yearsList[0];
+                        kpiSlider.max = yearsList[yearsList.length - 1];
+                        const defaultYear = yearsList.includes(2024) ? 2024 : yearsList[yearsList.length - 1];
+                        kpiSlider.value = defaultYear;
+                        document.getElementById('kpi-slider-val').textContent = defaultYear;
+                        updateKpiYear(defaultYear);
+                    } else {
+                        updateKPIs(metadata.kpis);
+                    }
                     
                     // Render first chart
                     loadMacroData();
@@ -979,24 +1006,140 @@
                 });
         });
 
-        // Update top KPIs
+        // Dynamic KPI slider functions
+        function updateKpiYear(year) {
+            document.getElementById('kpi-slider-val').textContent = year;
+            fetchKpiData(year);
+        }
+
+        function fetchKpiData(year) {
+            fetch(`/api/kpis?year=${year}`)
+                .then(r => r.json())
+                .then(data => {
+                    renderYearKpis(data);
+                })
+                .catch(err => {
+                    logToConsole(`[KPI Slider] Error loading KPI snapshots: ${err}`);
+                });
+        }
+
+        function renderYearKpis(data) {
+            const container = document.getElementById('kpi-container');
+            container.innerHTML = '';
+            if (!data) return;
+
+            // 1. India Inflation
+            const inInfVal = data.in_inflation ? data.in_inflation.Value : null;
+            let inInfColor = '';
+            if (inInfVal !== null) {
+                if (inInfVal > 7.0) inInfColor = 'color-red';
+                else if (inInfVal > 4.0) inInfColor = 'color-yellow';
+                else if (inInfVal < 0) inInfColor = 'color-green';
+                else inInfColor = 'color-green';
+            }
+            const inInfItem = {
+                title: "India Inflation",
+                val: inInfVal !== null ? `${inInfVal.toFixed(2)}%` : "N/A",
+                sub: data.in_inflation ? `Year ${data.year} (${data.in_inflation.source.split(' ')[0]})` : "N/A",
+                colorClass: inInfColor
+            };
+
+            // 2. US Inflation
+            const usInfVal = data.us_inflation ? data.us_inflation.Value : null;
+            let usInfColor = '';
+            if (usInfVal !== null) {
+                if (usInfVal > 5.0) usInfColor = 'color-red';
+                else if (usInfVal > 3.0) usInfColor = 'color-yellow';
+                else if (usInfVal < 0) usInfColor = 'color-green';
+                else usInfColor = 'color-green';
+            }
+            const usInfItem = {
+                title: "US Inflation",
+                val: usInfVal !== null ? `${usInfVal.toFixed(2)}%` : "N/A",
+                sub: data.us_inflation ? `Year ${data.year} (${data.us_inflation.source.split(' ')[0]})` : "N/A",
+                colorClass: usInfColor
+            };
+
+            // 3. India GDP Growth
+            const inGdpVal = data.in_gdp ? data.in_gdp.Value : null;
+            let inGdpColor = '';
+            if (inGdpVal !== null) {
+                if (inGdpVal > 6.0) inGdpColor = 'color-green';
+                else if (inGdpVal > 3.0) inGdpColor = 'color-yellow';
+                else inGdpColor = 'color-red';
+            }
+            const inGdpItem = {
+                title: "India GDP Growth",
+                val: inGdpVal !== null ? `${inGdpVal.toFixed(2)}%` : "N/A",
+                sub: data.in_gdp ? `Year ${data.year} (${data.in_gdp.source.split(' ')[0]})` : "N/A",
+                colorClass: inGdpColor
+            };
+
+            // 4. India Repo Rate
+            const inRepoVal = data.in_repo ? data.in_repo.Value : null;
+            let inRepoColor = '';
+            if (inRepoVal !== null) {
+                if (inRepoVal > 8.0) inRepoColor = 'color-red';
+                else if (inRepoVal > 6.0) inRepoColor = 'color-yellow';
+                else inRepoColor = 'color-green';
+            }
+            const inRepoItem = {
+                title: "India Repo Rate",
+                val: inRepoVal !== null ? `${inRepoVal.toFixed(2)}%` : "N/A",
+                sub: data.in_repo ? `Year ${data.year} (RBI via FRED)` : "N/A",
+                colorClass: inRepoColor
+            };
+
+            // 5. USD/INR Depreciation %
+            const usdDeprVal = data.usd_depr ? data.usd_depr.Value : null;
+            let usdDeprColor = '';
+            if (usdDeprVal !== null) {
+                if (usdDeprVal > 0) usdDeprColor = 'color-red';
+                else if (usdDeprVal < 0) usdDeprColor = 'color-green';
+            }
+            const usdDeprItem = {
+                title: "USD/INR YoY Change",
+                val: usdDeprVal !== null ? `${usdDeprVal > 0 ? '+' : ''}${usdDeprVal.toFixed(2)}%` : "N/A",
+                sub: data.usd_depr ? `Shift in ${data.year} (Frankfurter)` : "N/A",
+                colorClass: usdDeprColor
+            };
+
+            const items = [inInfItem, usInfItem, inGdpItem, inRepoItem, usdDeprItem];
+
+            // Adjust grid dynamically
+            container.style.gridTemplateColumns = 'repeat(auto-fill, minmax(180px, 1fr))';
+
+            items.forEach(it => {
+                container.innerHTML += `
+                    <div class="kpi-block" style="border-color: rgba(255,255,255,0.06); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div class="label" style="font-size: 11px; letter-spacing: 0.5px;">${it.title}</div>
+                        <div class="value ${it.colorClass || ''}" style="font-size: 24px; margin-top: 6px;">${it.val}</div>
+                        <div class="subtext" style="font-size: 11px; margin-top: 4px; color: var(--text-sub);">${it.sub}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // Fallback update top KPIs
         function updateKPIs(kpis) {
             const container = document.getElementById('kpi-container');
             container.innerHTML = '';
             if (!kpis) return;
 
             const items = [
-                { title: "India Inflation", val: kpis.in_inflation ? `${kpis.in_inflation.Value.toFixed(2)}%` : "N/A", sub: kpis.in_inflation ? `Year ${kpis.in_inflation.Year} (World Bank)` : "N/A" },
-                { title: "US Inflation", val: kpis.us_inflation ? `${kpis.us_inflation.Value.toFixed(2)}%` : "N/A", sub: kpis.us_inflation ? `Year ${kpis.us_inflation.Year} (World Bank)` : "N/A" },
-                { title: "India GDP Growth", val: kpis.in_gdp ? `${kpis.in_gdp.Value.toFixed(2)}%` : "N/A", sub: kpis.in_gdp ? `Year ${kpis.in_gdp.Year} (World Bank)` : "N/A" },
-                { title: "India Repo Rate", val: kpis.in_repo ? `${kpis.in_repo.Value.toFixed(2)}%` : "N/A", sub: kpis.in_repo ? `Year ${kpis.in_repo.Year} (RBI via FRED)` : "N/A" }
+                { title: "India Inflation", val: kpis.in_inflation ? `${kpis.in_inflation.Value.toFixed(2)}%` : "N/A", sub: kpis.in_inflation ? `Year ${kpis.in_inflation.Year} (World Bank)` : "N/A", colorClass: 'color-green' },
+                { title: "US Inflation", val: kpis.us_inflation ? `${kpis.us_inflation.Value.toFixed(2)}%` : "N/A", sub: kpis.us_inflation ? `Year ${kpis.us_inflation.Year} (World Bank)` : "N/A", colorClass: 'color-green' },
+                { title: "India GDP Growth", val: kpis.in_gdp ? `${kpis.in_gdp.Value.toFixed(2)}%` : "N/A", sub: kpis.in_gdp ? `Year ${kpis.in_gdp.Year} (World Bank)` : "N/A", colorClass: 'color-green' },
+                { title: "India Repo Rate", val: kpis.in_repo ? `${kpis.in_repo.Value.toFixed(2)}%` : "N/A", sub: kpis.in_repo ? `Year ${kpis.in_repo.Year} (RBI via FRED)` : "N/A", colorClass: 'color-yellow' }
             ];
+
+            container.style.gridTemplateColumns = 'repeat(auto-fill, minmax(220px, 1fr))';
 
             items.forEach(it => {
                 container.innerHTML += `
                     <div class="kpi-block">
                         <div class="label">${it.title}</div>
-                        <div class="value">${it.val}</div>
+                        <div class="value ${it.colorClass || ''}">${it.val}</div>
                         <div class="subtext">${it.sub}</div>
                     </div>
                 `;
