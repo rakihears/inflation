@@ -340,3 +340,241 @@ def draw_fx(ax_top, ax_bot, fig, canvas, fx_data, yr_from, yr_to):
                        _fx_chg_tooltip(fx_data, avg_chg))
 
     return round(avg_rate, 2), round(avg_chg, 2)
+
+
+# ── Feature 1: Draw Real Interest Rates ───────────────────────────────────────
+def draw_real_rates(ax, fig, canvas, nominal_data, inflation_data, yr_from, yr_to, country_name):
+    """Draw nominal rate, inflation, and real rate."""
+    _clear_hover(canvas)
+    
+    years = [y for y in sorted(nominal_data) if yr_from <= y <= yr_to and y in inflation_data]
+    if not years:
+        ax.clear()
+        canvas.draw()
+        return None
+        
+    nom_rates = [nominal_data[y] for y in years]
+    inf_rates = [inflation_data[y] for y in years]
+    real_rates = [n - i for n, i in zip(nom_rates, inf_rates)]
+    
+    ax.clear()
+    
+    ax.plot(years, nom_rates, color=C_BLUE, linewidth=2, label="Nominal Policy Rate", zorder=3)
+    ax.plot(years, inf_rates, color=C_ORANGE, linewidth=2, label="CPI Inflation", zorder=3)
+    ax.plot(years, real_rates, color='#10b981', linewidth=2.5, label="Real Interest Rate", zorder=4)
+    
+    ax.axhline(0, color='#475569', linewidth=1, zorder=2)
+    
+    # Fill between for real rate positive/negative
+    ax.fill_between(years, 0, real_rates, where=[r >= 0 for r in real_rates], color='#10b981', alpha=0.2, zorder=1)
+    ax.fill_between(years, 0, real_rates, where=[r < 0 for r in real_rates], color=C_RED, alpha=0.3, zorder=1)
+    
+    ax.set_title(f'{country_name} Real Interest Rate Tracker ({yr_from}–{yr_to})')
+    ax.set_ylabel('Rate (%)')
+    ax.set_xlim(years[0] - 1 if years else yr_from, years[-1] + 1 if years else yr_to)
+    
+    ax.legend(fontsize=8, loc='upper left')
+    fig.tight_layout()
+    canvas.draw()
+    
+    return real_rates[-1] if real_rates else 0
+
+
+# ── Feature 2: Draw Wealth Erosion Timeline ───────────────────────────────────
+def draw_wealth_erosion(ax, fig, canvas, amount, base_rate, yr_from, yr_to):
+    """Draw decay of purchasing power over time."""
+    _clear_hover(canvas)
+    ax.clear()
+    
+    if yr_to <= yr_from or base_rate == 0:
+        canvas.draw()
+        return 0
+        
+    years = list(range(yr_from, yr_to + 1))
+    decay_values = [amount / ((1 + base_rate/100) ** (y - yr_from)) for y in years]
+    
+    ax.plot(years, decay_values, color=C_RED, linewidth=2.5, zorder=3)
+    ax.fill_between(years, 0, decay_values, color=C_RED, alpha=0.15, zorder=1)
+    
+    halving_val = amount / 2.0
+    halving_year = None
+    for y, v in zip(years, decay_values):
+        if v <= halving_val:
+            halving_year = y
+            break
+            
+    if halving_year:
+        ax.axhline(halving_val, color=C_YELLOW, linestyle='--', linewidth=1.5, zorder=2)
+        ax.axvline(halving_year, color=C_YELLOW, linestyle='--', linewidth=1.5, zorder=2)
+        ax.plot([halving_year], [halving_val], marker='o', markersize=8, color=C_YELLOW, zorder=4)
+        ax.text(halving_year + 0.5, halving_val * 1.05, f'Halves by {halving_year}', 
+                color=C_YELLOW, fontweight='bold', fontsize=9)
+    
+    import matplotlib.ticker as ticker
+    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, p: f'₹{x:,.0f}'))
+    
+    ax.set_title(f'Wealth Erosion Timeline: ₹{amount:,.0f} at {base_rate:.1f}% Inflation')
+    ax.set_ylabel('Real Purchasing Power (₹)')
+    ax.set_xlim(years[0], years[-1])
+    ax.set_ylim(0, amount * 1.1)
+    
+    fig.tight_layout()
+    canvas.draw()
+    
+    return halving_year
+
+
+# ── Feature 3: Draw Multi-Country Inflation ───────────────────────────────────
+def draw_multi_country_inflation(ax, fig, canvas, multi_data, selected_countries, yr_from, yr_to):
+    """Draw comparative inflation lines for multiple countries."""
+    _clear_hover(canvas)
+    ax.clear()
+    
+    colors = ['#2563eb', '#dc2626', '#16a34a', '#ea580c', '#9333ea', '#0891b2']
+    
+    plotted = 0
+    for idx, country_code in enumerate(selected_countries):
+        if country_code not in multi_data: continue
+        
+        c_data = multi_data[country_code]
+        years = [y for y in sorted(c_data) if yr_from <= y <= yr_to]
+        if not years: continue
+            
+        rates = [c_data[y] for y in years]
+        c_color = colors[idx % len(colors)]
+        
+        ax.plot(years, rates, color=c_color, linewidth=2, label=country_code, zorder=3)
+        plotted += 1
+        
+    if plotted > 0:
+        ax.axhline(0, color='#475569', linewidth=1, zorder=2)
+        ax.set_title(f'Multi-Country CPI Inflation ({yr_from}–{yr_to})')
+        ax.set_ylabel('Inflation Rate (%)')
+        ax.set_xlim(yr_from, yr_to)
+        ax.legend(fontsize=8, loc='upper left', ncol=3)
+    else:
+        ax.text(0.5, 0.5, 'No data for selected countries/years', 
+                ha='center', va='center', transform=ax.transAxes)
+                
+    fig.tight_layout()
+    canvas.draw()
+    return plotted
+
+
+# ── Feature 1: Draw Real Interest Rates ───────────────────────────────────────
+def draw_real_rates(ax, fig, canvas, nominal_data, inflation_data, yr_from, yr_to, country_name):
+    """Draw nominal rate, inflation, and real rate."""
+    _clear_hover(canvas)
+    
+    years = [y for y in sorted(nominal_data) if yr_from <= y <= yr_to and y in inflation_data]
+    if not years:
+        ax.clear()
+        canvas.draw()
+        return None
+        
+    nom_rates = [nominal_data[y] for y in years]
+    inf_rates = [inflation_data[y] for y in years]
+    real_rates = [n - i for n, i in zip(nom_rates, inf_rates)]
+    
+    ax.clear()
+    
+    ax.plot(years, nom_rates, color=C_BLUE, linewidth=2, label="Nominal Policy Rate", zorder=3)
+    ax.plot(years, inf_rates, color=C_ORANGE, linewidth=2, label="CPI Inflation", zorder=3)
+    ax.plot(years, real_rates, color='#10b981', linewidth=2.5, label="Real Interest Rate", zorder=4)
+    
+    ax.axhline(0, color='#475569', linewidth=1, zorder=2)
+    
+    # Fill between for real rate positive/negative
+    ax.fill_between(years, 0, real_rates, where=[r >= 0 for r in real_rates], color='#10b981', alpha=0.2, zorder=1)
+    ax.fill_between(years, 0, real_rates, where=[r < 0 for r in real_rates], color=C_RED, alpha=0.3, zorder=1)
+    
+    ax.set_title(f'{country_name} Real Interest Rate Tracker ({yr_from}–{yr_to})')
+    ax.set_ylabel('Rate (%)')
+    ax.set_xlim(years[0] - 1 if years else yr_from, years[-1] + 1 if years else yr_to)
+    
+    ax.legend(fontsize=8, loc='upper left')
+    fig.tight_layout()
+    canvas.draw()
+    
+    return real_rates[-1] if real_rates else 0
+
+
+# ── Feature 2: Draw Wealth Erosion Timeline ───────────────────────────────────
+def draw_wealth_erosion(ax, fig, canvas, amount, base_rate, yr_from, yr_to):
+    """Draw decay of purchasing power over time."""
+    _clear_hover(canvas)
+    ax.clear()
+    
+    if yr_to <= yr_from or base_rate == 0:
+        canvas.draw()
+        return 0
+        
+    years = list(range(yr_from, yr_to + 1))
+    decay_values = [amount / ((1 + base_rate/100) ** (y - yr_from)) for y in years]
+    
+    ax.plot(years, decay_values, color=C_RED, linewidth=2.5, zorder=3)
+    ax.fill_between(years, 0, decay_values, color=C_RED, alpha=0.15, zorder=1)
+    
+    halving_val = amount / 2.0
+    halving_year = None
+    for y, v in zip(years, decay_values):
+        if v <= halving_val:
+            halving_year = y
+            break
+            
+    if halving_year:
+        ax.axhline(halving_val, color=C_YELLOW, linestyle='--', linewidth=1.5, zorder=2)
+        ax.axvline(halving_year, color=C_YELLOW, linestyle='--', linewidth=1.5, zorder=2)
+        ax.plot([halving_year], [halving_val], marker='o', markersize=8, color=C_YELLOW, zorder=4)
+        ax.text(halving_year + 0.5, halving_val * 1.05, f'Halves by {halving_year}', 
+                color=C_YELLOW, fontweight='bold', fontsize=9)
+    
+    import matplotlib.ticker as ticker
+    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, p: f'₹{x:,.0f}'))
+    
+    ax.set_title(f'Wealth Erosion Timeline: ₹{amount:,.0f} at {base_rate:.1f}% Inflation')
+    ax.set_ylabel('Real Purchasing Power (₹)')
+    ax.set_xlim(years[0], years[-1])
+    ax.set_ylim(0, amount * 1.1)
+    
+    fig.tight_layout()
+    canvas.draw()
+    
+    return halving_year
+
+
+# ── Feature 3: Draw Multi-Country Inflation ───────────────────────────────────
+def draw_multi_country_inflation(ax, fig, canvas, multi_data, selected_countries, yr_from, yr_to):
+    """Draw comparative inflation lines for multiple countries."""
+    _clear_hover(canvas)
+    ax.clear()
+    
+    colors = ['#2563eb', '#dc2626', '#16a34a', '#ea580c', '#9333ea', '#0891b2']
+    
+    plotted = 0
+    for idx, country_code in enumerate(selected_countries):
+        if country_code not in multi_data: continue
+        
+        c_data = multi_data[country_code]
+        years = [y for y in sorted(c_data) if yr_from <= y <= yr_to]
+        if not years: continue
+            
+        rates = [c_data[y] for y in years]
+        c_color = colors[idx % len(colors)]
+        
+        ax.plot(years, rates, color=c_color, linewidth=2, label=country_code, zorder=3)
+        plotted += 1
+        
+    if plotted > 0:
+        ax.axhline(0, color='#475569', linewidth=1, zorder=2)
+        ax.set_title(f'Multi-Country CPI Inflation ({yr_from}–{yr_to})')
+        ax.set_ylabel('Inflation Rate (%)')
+        ax.set_xlim(yr_from, yr_to)
+        ax.legend(fontsize=8, loc='upper left', ncol=3)
+    else:
+        ax.text(0.5, 0.5, 'No data for selected countries/years', 
+                ha='center', va='center', transform=ax.transAxes)
+                
+    fig.tight_layout()
+    canvas.draw()
+    return plotted

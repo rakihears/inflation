@@ -88,6 +88,96 @@ PRE_2000_USD_INR = {
 }
 
 
+def _parse_amfi_nfo(raw: bytes) -> list[dict]:
+    """Parse AMFI NFO Next.js API data and fetch individual scheme details recursively."""
+    import json
+    import urllib.request
+    import ssl
+    import datetime
+    
+    def format_api_date(dt_str):
+        if not dt_str:
+            return "N/A"
+        try:
+            # e.g., "2026-05-29T00:00:00.000Z"
+            date_part = dt_str.split("T")[0]
+            dt = datetime.datetime.strptime(date_part, "%Y-%m-%d")
+            return dt.strftime("%d-%b-%Y")
+        except Exception:
+            return dt_str
+
+    try:
+        data = json.loads(raw.decode("utf-8", errors="ignore"))
+    except Exception as e:
+        print(f"Error parsing AMFI Next.js base JSON: {e}")
+        return []
+
+    # The base JSON contains a list of mutual funds and their active schemes under "NewFundOffer"
+    schemes = []
+    if isinstance(data, dict) and "NewFundOffer" in data:
+        for amc_group in data["NewFundOffer"]:
+            if "items" in amc_group:
+                schemes.extend(amc_group["items"])
+
+    if not schemes:
+        return []
+
+    # Ignore SSL errors for fetching details
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+
+    records = []
+    # Fetch details for each Scheme_Id recursively
+    for s in schemes:
+        scheme_id = s.get("Scheme_Id")
+        if not scheme_id:
+            continue
+            
+        details_url = f"https://www.amfiindia.com/api/new-fund-offer?Scheme_Id={scheme_id}"
+        req = urllib.request.Request(
+            details_url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Accept": "application/json"
+            }
+        )
+        try:
+            with urllib.request.urlopen(req, context=ctx, timeout=10) as resp:
+                detail_data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                
+            if detail_data and "NewFundOffer" in detail_data:
+                for det_group in detail_data["NewFundOffer"]:
+                    if "items" in det_group:
+                        for det in det_group["items"]:
+                            records.append({
+                                "SchemeName": det.get("SchemeName", s.get("SchemeName")),
+                                "pubDate": datetime.datetime.now().strftime("%a, %d %b %Y %H:%M:%S"),
+                                "Mutual Fund": det.get("MutualFund"),
+                                "Scheme Type": det.get("SchemeType"),
+                                "Scheme Category": det.get("SchemeCategory"),
+                                "Launch Date": format_api_date(det.get("NewFundLaunchDate")),
+                                "Close Date": format_api_date(det.get("NewFundOfferClosureDate")),
+                                "Objective": det.get("ObjectiveofScheme"),
+                                "Minimum Subscription": det.get("MinimumSubscriptionAmount"),
+                                "Load Structure": det.get("IndicateLoadSeparately"),
+                                "Document Link": det.get("infoDocumentUrl")
+                            })
+        except Exception as e:
+            print(f"Error fetching/parsing details for Scheme_Id {scheme_id}: {e}")
+            records.append({
+                "SchemeName": s.get("SchemeName"),
+                "pubDate": datetime.datetime.now().strftime("%a, %d %b %Y %H:%M:%S"),
+                "Mutual Fund": s.get("MutualFund"),
+                "Scheme Type": "Open Ended",
+                "Scheme Category": "Other Scheme",
+                "Launch Date": "N/A",
+                "Close Date": "N/A"
+            })
+            
+    return records
+
+
 def _parse_frankfurter_range(raw: bytes) -> list[dict]:
     """Parse Frankfurter date-range JSON → yearly averages [{Year, Rate}, ...]"""
     data = json.loads(raw)
@@ -291,6 +381,56 @@ def _wrri_wages_url() -> str:
     return "file://" + urllib.request.pathname2url(path)
 
 
+def _get_data_gov_in_url(resource_id: str, seed_filename: str) -> str:
+    import urllib.request
+    api_key = os.getenv("DATA_GOV_IN_API_KEY")
+    if api_key:
+        return f"https://api.data.gov.in/resource/{resource_id}?api-key={api_key}&format=json&limit=1000"
+    base = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base, "data", seed_filename)
+    return "file://" + urllib.request.pathname2url(path)
+
+
+def _goi_census_url() -> str:
+    return _get_data_gov_in_url("b3b55b3d-1b9a-4122-83b6-20090e544321", "goi_census.json")
+
+
+def _goi_rbi_dbie_url() -> str:
+    # RBI DBIE official web service URL / fallback to seed
+    rbi_url = os.getenv("RBI_DBIE_API_URL")
+    if rbi_url:
+        return rbi_url
+    import urllib.request
+    base = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base, "data", "goi_rbi_dbie.json")
+    return "file://" + urllib.request.pathname2url(path)
+
+
+def _goi_agmarknet_url() -> str:
+    return _get_data_gov_in_url("9ef84268-d588-465a-a308-a864a43d0070", "goi_agmarknet.json")
+
+
+def _goi_imd_weather_url() -> str:
+    return _get_data_gov_in_url("35985678-756b-420b-be76-5d7f64245f23", "goi_imd_weather.json")
+
+
+def _goi_morth_transport_url() -> str:
+    return _get_data_gov_in_url("1d977717-d2c6-4355-a22b-2f089600a94e", "goi_morth_transport.json")
+
+
+def _goi_abdm_health_url() -> str:
+    return _get_data_gov_in_url("b26c6d05-4c07-4f05-89f5-7f93dd35f299", "goi_abdm_health.json")
+
+
+def _goi_udise_education_url() -> str:
+    return _get_data_gov_in_url("9a527c19-158a-4c2d-947b-7b00ef461234", "goi_udise_education.json")
+
+
+def _goi_niti_sdg_url() -> str:
+    return _get_data_gov_in_url("5c697841-863a-44e2-8fa3-912b7a956100", "goi_niti_sdg.json")
+
+
+
 def _frankfurter_range_url() -> str:
     safe_date = (datetime.date.today() - datetime.timedelta(days=3)).isoformat()
     return f"https://api.frankfurter.app/2000-01-01..{safe_date}?from=USD&to=INR"
@@ -394,6 +534,61 @@ DATA_SOURCES: dict[str, dict] = {
         "parser": _parse_json_direct,
         "description": "Average Daily Wage Rates for Rural Occupations (INR)",
         "attribution": "Wage Rates in Rural India (WRRI) Publications, Labour Bureau, Govt of India",
+    },
+    "amfi_nfo": {
+        "url": "https://www.amfiindia.com/api/new-fund-offer",
+        "parser": _parse_amfi_nfo,
+        "description": "AMFI New Fund Offers (NFOs)",
+        "attribution": "Association of Mutual Funds in India (AMFI)",
+        "timeout": 20,
+    },
+    "goi_census": {
+        "url_fn": _goi_census_url,
+        "parser": _parse_json_direct,
+        "description": "Government of India Census Demographics Data",
+        "attribution": "Office of the Registrar General & Census Commissioner, India",
+    },
+    "goi_rbi_dbie": {
+        "url_fn": _goi_rbi_dbie_url,
+        "parser": _parse_json_direct,
+        "description": "RBI Database on Indian Economy State-level Data",
+        "attribution": "Reserve Bank of India (RBI)",
+    },
+    "goi_agmarknet": {
+        "url_fn": _goi_agmarknet_url,
+        "parser": _parse_json_direct,
+        "description": "Agmarknet Agriculture Mandi Commodity Prices",
+        "attribution": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture",
+    },
+    "goi_imd_weather": {
+        "url_fn": _goi_imd_weather_url,
+        "parser": _parse_json_direct,
+        "description": "IMD Regional Temperature & Rainfall Statistics",
+        "attribution": "India Meteorological Department (IMD)",
+    },
+    "goi_morth_transport": {
+        "url_fn": _goi_morth_transport_url,
+        "parser": _parse_json_direct,
+        "description": "Ministry of Road Transport & Highways EV Split Data",
+        "attribution": "Vahan Dashboard, Ministry of Road Transport & Highways",
+    },
+    "goi_abdm_health": {
+        "url_fn": _goi_abdm_health_url,
+        "parser": _parse_json_direct,
+        "description": "ABDM HMIS Healthcare Resources Data",
+        "attribution": "National Health Authority (NHA) / ABDM",
+    },
+    "goi_udise_education": {
+        "url_fn": _goi_udise_education_url,
+        "parser": _parse_json_direct,
+        "description": "UDISE+ School Education Metrics",
+        "attribution": "Ministry of Education, Govt of India",
+    },
+    "goi_niti_sdg": {
+        "url_fn": _goi_niti_sdg_url,
+        "parser": _parse_json_direct,
+        "description": "NITI Aayog SDG India Index State Metrics",
+        "attribution": "NITI Aayog, Government of India",
     },
 }
 

@@ -219,9 +219,139 @@ def _wrri_wages_url() -> str:
     path = os.path.join(base, "data", "wrri_rural_wages.json")
     return "file://" + urllib.request.pathname2url(path)
 
+def _get_data_gov_in_url(resource_id: str, seed_filename: str) -> str:
+    import urllib.request
+    api_key = os.getenv("DATA_GOV_IN_API_KEY")
+    if api_key:
+        return f"https://api.data.gov.in/resource/{resource_id}?api-key={api_key}&format=json&limit=1000"
+    base = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base, "data", seed_filename)
+    return "file://" + urllib.request.pathname2url(path)
+
+def _goi_census_url() -> str:
+    return _get_data_gov_in_url("b3b55b3d-1b9a-4122-83b6-20090e544321", "goi_census.json")
+
+def _goi_rbi_dbie_url() -> str:
+    rbi_url = os.getenv("RBI_DBIE_API_URL")
+    if rbi_url:
+        return rbi_url
+    import urllib.request
+    base = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base, "data", "goi_rbi_dbie.json")
+    return "file://" + urllib.request.pathname2url(path)
+
+def _goi_agmarknet_url() -> str:
+    return _get_data_gov_in_url("9ef84268-d588-465a-a308-a864a43d0070", "goi_agmarknet.json")
+
+def _goi_imd_weather_url() -> str:
+    return _get_data_gov_in_url("35985678-756b-420b-be76-5d7f64245f23", "goi_imd_weather.json")
+
+def _goi_morth_transport_url() -> str:
+    return _get_data_gov_in_url("1d977717-d2c6-4355-a22b-2f089600a94e", "goi_morth_transport.json")
+
+def _goi_abdm_health_url() -> str:
+    return _get_data_gov_in_url("b26c6d05-4c07-4f05-89f5-7f93dd35f299", "goi_abdm_health.json")
+
+def _goi_udise_education_url() -> str:
+    return _get_data_gov_in_url("9a527c19-158a-4c2d-947b-7b00ef461234", "goi_udise_education.json")
+
+def _goi_niti_sdg_url() -> str:
+    return _get_data_gov_in_url("5c697841-863a-44e2-8fa3-912b7a956100", "goi_niti_sdg.json")
+
+
 def _frankfurter_range_url() -> str:
     safe_date = (datetime.date.today() - datetime.timedelta(days=3)).isoformat()
     return f"https://api.frankfurter.app/2000-01-01..{safe_date}?from=USD&to=INR"
+
+def _parse_amfi_nfo(raw: bytes) -> list[dict]:
+    """Parse AMFI NFO Next.js API data and fetch individual scheme details recursively."""
+    import json
+    import urllib.request
+    import ssl
+    import datetime
+    
+    def format_api_date(dt_str):
+        if not dt_str:
+            return "N/A"
+        try:
+            # e.g., "2026-05-29T00:00:00.000Z"
+            date_part = dt_str.split("T")[0]
+            dt = datetime.datetime.strptime(date_part, "%Y-%m-%d")
+            return dt.strftime("%d-%b-%Y")
+        except Exception:
+            return dt_str
+
+    try:
+        data = json.loads(raw.decode("utf-8", errors="ignore"))
+    except Exception as e:
+        print(f"Error parsing AMFI Next.js base JSON: {e}")
+        return []
+
+    # The base JSON contains a list of mutual funds and their active schemes under "NewFundOffer"
+    schemes = []
+    if isinstance(data, dict) and "NewFundOffer" in data:
+        for amc_group in data["NewFundOffer"]:
+            if "items" in amc_group:
+                schemes.extend(amc_group["items"])
+
+    if not schemes:
+        return []
+
+    # Ignore SSL errors for fetching details
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+
+    records = []
+    # Fetch details for each Scheme_Id recursively
+    for s in schemes:
+        scheme_id = s.get("Scheme_Id")
+        if not scheme_id:
+            continue
+            
+        details_url = f"https://www.amfiindia.com/api/new-fund-offer?Scheme_Id={scheme_id}"
+        req = urllib.request.Request(
+            details_url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Accept": "application/json"
+            }
+        )
+        try:
+            with urllib.request.urlopen(req, context=ctx, timeout=10) as resp:
+                detail_data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                
+            if detail_data and "NewFundOffer" in detail_data:
+                for det_group in detail_data["NewFundOffer"]:
+                    if "items" in det_group:
+                        for det in det_group["items"]:
+                            records.append({
+                                "SchemeName": det.get("SchemeName", s.get("SchemeName")),
+                                "pubDate": datetime.datetime.now().strftime("%a, %d %b %Y %H:%M:%S"),
+                                "Mutual Fund": det.get("MutualFund"),
+                                "Scheme Type": det.get("SchemeType"),
+                                "Scheme Category": det.get("SchemeCategory"),
+                                "Launch Date": format_api_date(det.get("NewFundLaunchDate")),
+                                "Close Date": format_api_date(det.get("NewFundOfferClosureDate")),
+                                "Objective": det.get("ObjectiveofScheme"),
+                                "Minimum Subscription": det.get("MinimumSubscriptionAmount"),
+                                "Load Structure": det.get("IndicateLoadSeparately"),
+                                "Document Link": det.get("infoDocumentUrl")
+                            })
+        except Exception as e:
+            print(f"Error fetching/parsing details for Scheme_Id {scheme_id}: {e}")
+            records.append({
+                "SchemeName": s.get("SchemeName"),
+                "pubDate": datetime.datetime.now().strftime("%a, %d %b %Y %H:%M:%S"),
+                "Mutual Fund": s.get("MutualFund"),
+                "Scheme Type": "Open Ended",
+                "Scheme Category": "Other Scheme",
+                "Launch Date": "N/A",
+                "Close Date": "N/A"
+            })
+            
+    return records
+
 
 DATA_SOURCES: dict[str, dict] = {
     "inflation_rates": {
@@ -317,6 +447,61 @@ DATA_SOURCES: dict[str, dict] = {
         "parser": _parse_json_direct,
         "description": "Average Daily Wage Rates for Rural Occupations (INR)",
         "attribution": "Wage Rates in Rural India (WRRI) Publications, Labour Bureau, Govt of India",
+    },
+    "amfi_nfo": {
+        "url": "https://www.amfiindia.com/api/new-fund-offer",
+        "parser": _parse_amfi_nfo,
+        "description": "AMFI New Fund Offers (NFOs)",
+        "attribution": "Association of Mutual Funds in India (AMFI)",
+        "timeout": 20,
+    },
+    "goi_census": {
+        "url_fn": _goi_census_url,
+        "parser": _parse_json_direct,
+        "description": "Government of India Census Demographics Data",
+        "attribution": "Office of the Registrar General & Census Commissioner, India",
+    },
+    "goi_rbi_dbie": {
+        "url_fn": _goi_rbi_dbie_url,
+        "parser": _parse_json_direct,
+        "description": "RBI Database on Indian Economy State-level Data",
+        "attribution": "Reserve Bank of India (RBI)",
+    },
+    "goi_agmarknet": {
+        "url_fn": _goi_agmarknet_url,
+        "parser": _parse_json_direct,
+        "description": "Agmarknet Agriculture Mandi Commodity Prices",
+        "attribution": "Directorate of Marketing & Inspection (DMI), Ministry of Agriculture",
+    },
+    "goi_imd_weather": {
+        "url_fn": _goi_imd_weather_url,
+        "parser": _parse_json_direct,
+        "description": "IMD Regional Temperature & Rainfall Statistics",
+        "attribution": "India Meteorological Department (IMD)",
+    },
+    "goi_morth_transport": {
+        "url_fn": _goi_morth_transport_url,
+        "parser": _parse_json_direct,
+        "description": "Ministry of Road Transport & Highways EV Split Data",
+        "attribution": "Vahan Dashboard, Ministry of Road Transport & Highways",
+    },
+    "goi_abdm_health": {
+        "url_fn": _goi_abdm_health_url,
+        "parser": _parse_json_direct,
+        "description": "ABDM HMIS Healthcare Resources Data",
+        "attribution": "National Health Authority (NHA) / ABDM",
+    },
+    "goi_udise_education": {
+        "url_fn": _goi_udise_education_url,
+        "parser": _parse_json_direct,
+        "description": "UDISE+ School Education Metrics",
+        "attribution": "Ministry of Education, Govt of India",
+    },
+    "goi_niti_sdg": {
+        "url_fn": _goi_niti_sdg_url,
+        "parser": _parse_json_direct,
+        "description": "NITI Aayog SDG India Index State Metrics",
+        "attribution": "NITI Aayog, Government of India",
     },
 }
 
@@ -481,6 +666,11 @@ class DataCacheManager:
         if os.path.exists(cache_file):
             with open(cache_file, "r", encoding="utf-8") as f:
                 return json.load(f)
+        # Check if a local seed exists in data/ directory as a fallback
+        seed_file = os.path.join(self.data_dir, f"{dataset_name}.json")
+        if os.path.exists(seed_file):
+            with open(seed_file, "r", encoding="utf-8") as f:
+                return json.load(f)
         return None
 
     def _save_to_cache(self, dataset_name: str, records: list[dict], source_info: dict = None) -> bool:
@@ -597,6 +787,25 @@ class DataCacheManager:
             return age_hours >= interval
         except (ValueError, TypeError):
             return True
+
+    def get_version_history(self, dataset_name: str) -> list[dict]:
+        """List all version snapshots for a dataset."""
+        version_dir = os.path.join(self.versions_dir, dataset_name)
+        if not os.path.isdir(version_dir):
+            return []
+        versions = []
+        for fname in sorted(os.listdir(version_dir)):
+            fpath = os.path.join(version_dir, fname)
+            stat = os.stat(fpath)
+            versions.append({
+                "file": fname,
+                "path": fpath,
+                "size_bytes": stat.st_size,
+                "modified": datetime.datetime.fromtimestamp(
+                    stat.st_mtime
+                ).isoformat(),
+            })
+        return versions
 
 # Global instance of DataCacheManager to prevent redundant disk reads of manifest.json
 cache_mgr = DataCacheManager(DATA_DIR)
@@ -1285,8 +1494,129 @@ def draw_fx(ax_top, ax_bot, fig, canvas, fx_data, yr_from, yr_to):
 
     data_by_year = {y: fx_data[y] for y in years}
     _connect_bar_hover(canvas, ax_top, bars_top, data_by_year, _fx_rate_tooltip(fx_data, avg_rate))
-    _connect_bar_hover(canvas, ax_bot, bars_bot, data_by_year, _fx_chg_tooltip(fx_data, avg_chg))
+    _connect_bar_hover(canvas, ax_bot, bars_bot, data_by_year,
+                       _fx_chg_tooltip(fx_data, avg_chg))
+
     return round(avg_rate, 2), round(avg_chg, 2)
+
+# ── Feature 1: Draw Real Interest Rates ───────────────────────────────────────
+def draw_real_rates(ax, fig, canvas, nominal_data, inflation_data, yr_from, yr_to, country_name):
+    """Draw nominal rate, inflation, and real rate."""
+    _clear_hover(canvas)
+    
+    years = [y for y in sorted(nominal_data) if yr_from <= y <= yr_to and y in inflation_data]
+    if not years:
+        ax.clear()
+        canvas.draw()
+        return None
+        
+    nom_rates = [nominal_data[y] for y in years]
+    inf_rates = [inflation_data[y] for y in years]
+    real_rates = [n - i for n, i in zip(nom_rates, inf_rates)]
+    
+    ax.clear()
+    
+    ax.plot(years, nom_rates, color=C_BLUE, linewidth=2, label="Nominal Policy Rate", zorder=3)
+    ax.plot(years, inf_rates, color=C_ORANGE, linewidth=2, label="CPI Inflation", zorder=3)
+    ax.plot(years, real_rates, color='#10b981', linewidth=2.5, label="Real Interest Rate", zorder=4)
+    
+    ax.axhline(0, color='#475569', linewidth=1, zorder=2)
+    
+    # Fill between for real rate positive/negative
+    ax.fill_between(years, 0, real_rates, where=[r >= 0 for r in real_rates], color='#10b981', alpha=0.2, zorder=1)
+    ax.fill_between(years, 0, real_rates, where=[r < 0 for r in real_rates], color=C_RED, alpha=0.3, zorder=1)
+    
+    ax.set_title(f'{country_name} Real Interest Rate Tracker ({yr_from}–{yr_to})')
+    ax.set_ylabel('Rate (%)')
+    ax.set_xlim(years[0] - 1 if years else yr_from, years[-1] + 1 if years else yr_to)
+    
+    ax.legend(fontsize=8, loc='upper left')
+    fig.tight_layout()
+    canvas.draw()
+    
+    return real_rates[-1] if real_rates else 0
+
+
+# ── Feature 2: Draw Wealth Erosion Timeline ───────────────────────────────────
+def draw_wealth_erosion(ax, fig, canvas, amount, base_rate, yr_from, yr_to):
+    """Draw decay of purchasing power over time."""
+    _clear_hover(canvas)
+    ax.clear()
+    
+    if yr_to <= yr_from or base_rate == 0:
+        canvas.draw()
+        return 0
+        
+    years = list(range(yr_from, yr_to + 1))
+    decay_values = [amount / ((1 + base_rate/100) ** (y - yr_from)) for y in years]
+    
+    ax.plot(years, decay_values, color=C_RED, linewidth=2.5, zorder=3)
+    ax.fill_between(years, 0, decay_values, color=C_RED, alpha=0.15, zorder=1)
+    
+    halving_val = amount / 2.0
+    halving_year = None
+    for y, v in zip(years, decay_values):
+        if v <= halving_val:
+            halving_year = y
+            break
+            
+    if halving_year:
+        ax.axhline(halving_val, color=C_YELLOW, linestyle='--', linewidth=1.5, zorder=2)
+        ax.axvline(halving_year, color=C_YELLOW, linestyle='--', linewidth=1.5, zorder=2)
+        ax.plot([halving_year], [halving_val], marker='o', markersize=8, color=C_YELLOW, zorder=4)
+        ax.text(halving_year + 0.5, halving_val * 1.05, f'Halves by {halving_year}', 
+                color=C_YELLOW, fontweight='bold', fontsize=9)
+    
+    import matplotlib.ticker as ticker
+    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda x, p: f'₹{x:,.0f}'))
+    
+    ax.set_title(f'Wealth Erosion Timeline: ₹{amount:,.0f} at {base_rate:.1f}% Inflation')
+    ax.set_ylabel('Real Purchasing Power (₹)')
+    ax.set_xlim(years[0], years[-1])
+    ax.set_ylim(0, amount * 1.1)
+    
+    fig.tight_layout()
+    canvas.draw()
+    
+    return halving_year
+
+
+# ── Feature 3: Draw Multi-Country Inflation ───────────────────────────────────
+def draw_multi_country_inflation(ax, fig, canvas, multi_data, selected_countries, yr_from, yr_to):
+    """Draw comparative inflation lines for multiple countries."""
+    _clear_hover(canvas)
+    ax.clear()
+    
+    colors = ['#2563eb', '#dc2626', '#16a34a', '#ea580c', '#9333ea', '#0891b2']
+    
+    plotted = 0
+    for idx, country_code in enumerate(selected_countries):
+        if country_code not in multi_data: continue
+        
+        c_data = multi_data[country_code]
+        years = [y for y in sorted(c_data) if yr_from <= y <= yr_to]
+        if not years: continue
+            
+        rates = [c_data[y] for y in years]
+        c_color = colors[idx % len(colors)]
+        
+        ax.plot(years, rates, color=c_color, linewidth=2, label=country_code, zorder=3)
+        plotted += 1
+        
+    if plotted > 0:
+        ax.axhline(0, color='#475569', linewidth=1, zorder=2)
+        ax.set_title(f'Multi-Country CPI Inflation ({yr_from}–{yr_to})')
+        ax.set_ylabel('Inflation Rate (%)')
+        ax.set_xlim(yr_from, yr_to)
+        ax.legend(fontsize=8, loc='upper left', ncol=3)
+    else:
+        ax.text(0.5, 0.5, 'No data for selected countries/years', 
+                ha='center', va='center', transform=ax.transAxes)
+                
+    fig.tight_layout()
+    canvas.draw()
+    return plotted
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SECTION 7: GUI COMPONENT & OBSERVER INTERFACE
@@ -1299,8 +1629,13 @@ fx_data = {}
 INFL_YEARS = []
 FX_YEARS = []
 
+policy_rates = {"IND": {}, "USA": {}, "DEU": {}}
+multi_infl = {}
+
 def load_ui_data_from_cache():
     global infl_raw, infl_data, fx_raw, fx_data, INFL_YEARS, FX_YEARS
+    global policy_rates, multi_infl
+    
     wb_infl = cache_mgr.get("inflation_rates") or []
     imf_infl = cache_mgr.get("imf_weo_inflation") or []
 
@@ -1312,6 +1647,31 @@ def load_ui_data_from_cache():
 
     INFL_YEARS = sorted(infl_data.keys())
     FX_YEARS = sorted(fx_data.keys())
+    
+    # Load new data from EconomyDatabase for features 5,6,7
+    from database import EconomyDatabase
+    db = EconomyDatabase(DATA_DIR)
+    
+    try:
+        # Load policy rates
+        ind_repo = db.get_validated_series("fred_in_repo_rate", "IND")
+        policy_rates["IND"] = {r["Year"]: r["Value"] for r in ind_repo} if ind_repo else {}
+        
+        us_funds = db.get_validated_series("fred_us_funds_rate", "USA")
+        policy_rates["USA"] = {r["Year"]: r["Value"] for r in us_funds} if us_funds else {}
+        
+        eu_depo = db.get_validated_series("fred_eu_deposit_rate", "DEU")
+        policy_rates["DEU"] = {r["Year"]: r["Value"] for r in eu_depo} if eu_depo else {}
+        
+        # Load multi-country inflation
+        countries = ["IND", "USA", "CHN", "JPN", "DEU", "GBR"]
+        for c in countries:
+            c_infl = db.get_validated_series("wb_inflation_rate", c)
+            if c_infl:
+                multi_infl[c] = {r["Year"]: r["Value"] for r in c_infl}
+    except Exception as e:
+        print(f"Warning: Could not load extra series for new tabs from DB: {e}")
+
 
 # Load data on startup
 load_ui_data_from_cache()
@@ -1927,7 +2287,158 @@ def run_gui():
     fx_canvas = make_canvas(t4, fx_fig)
     update_fx()
 
+    # ════════════════════════════════════════════════════════════════════════════
+    # TAB 5 — REAL INTEREST RATE TRACKER
+    # ════════════════════════════════════════════════════════════════════════════
+    t5 = ttk.Frame(notebook, padding=0)
+    notebook.add(t5, text='  Real Rates  ')
+
+    rr_fig = Figure(figsize=(9.4, 5.2), dpi=92)
+    rr_ax  = rr_fig.add_subplot(111)
+
+    rr_ctrl = tk.Frame(t5, bg=BG)
+    rr_ctrl.pack(fill='x', padx=14, pady=(12, 4))
+    tk.Label(rr_ctrl, text='Country:', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(0,3))
+    rr_combo = ttk.Combobox(rr_ctrl, values=["India (IND)", "USA (USA)", "Eurozone (DEU)"], width=15, state="readonly")
+    rr_combo.pack(side='left', padx=2)
+    rr_combo.set("India (IND)")
+    
+    tk.Label(rr_ctrl, text='From:', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(10,3))
+    rr_f = tk.Entry(rr_ctrl, width=6, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat', highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT)
+    rr_f.pack(side='left', padx=2)
+    rr_f.insert(0, '2000')
+    
+    tk.Label(rr_ctrl, text='To:', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(10,3))
+    rr_t = tk.Entry(rr_ctrl, width=6, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat', highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT)
+    rr_t.pack(side='left', padx=2)
+    rr_t.insert(0, '2024')
+    
+    rr_lbl = tk.Label(rr_ctrl, text='', font=('Segoe UI', 9, 'bold'), fg=ACCENT, bg=BG)
+    
+    def update_rr():
+        try:
+            yf = int(rr_f.get())
+            yt = int(rr_t.get())
+        except ValueError:
+            return
+            
+        c_map = {"India (IND)": "IND", "USA (USA)": "USA", "Eurozone (DEU)": "DEU"}
+        c_code = c_map.get(rr_combo.get(), "IND")
+        
+        nom_data = policy_rates.get(c_code, {})
+        inf_data = multi_infl.get(c_code, {}) if c_code in multi_infl else infl_data
+        
+        last_rr = draw_real_rates(rr_ax, rr_fig, rr_canvas, nom_data, inf_data, yf, yt, rr_combo.get())
+        if last_rr is not None:
+            color = GREEN if last_rr >= 0 else RED
+            rr_lbl.config(text=f"Latest Real Rate: {last_rr:+.2f}%", fg=color)
+            
+    ttk.Button(rr_ctrl, text='Update Chart', command=update_rr, width=14).pack(side='left', padx=12)
+    rr_lbl.pack(side='left', padx=10)
+    
+    rr_canvas = make_canvas(t5, rr_fig)
+    update_rr()
+
+    # ════════════════════════════════════════════════════════════════════════════
+    # TAB 6 — WEALTH EROSION TIMELINE
+    # ════════════════════════════════════════════════════════════════════════════
+    t6 = ttk.Frame(notebook, padding=0)
+    notebook.add(t6, text='  Wealth Erosion  ')
+
+    we_fig = Figure(figsize=(9.4, 5.2), dpi=92)
+    we_ax  = we_fig.add_subplot(111)
+
+    we_ctrl = tk.Frame(t6, bg=BG)
+    we_ctrl.pack(fill='x', padx=14, pady=(12, 4))
+    
+    tk.Label(we_ctrl, text='Amount (₹):', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(0,3))
+    we_amt = tk.Entry(we_ctrl, width=10, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat')
+    we_amt.pack(side='left', padx=2)
+    we_amt.insert(0, '1000000')
+    
+    tk.Label(we_ctrl, text='Inflation (%):', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(10,3))
+    we_inf = tk.Entry(we_ctrl, width=6, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat')
+    we_inf.pack(side='left', padx=2)
+    we_inf.insert(0, '6.5')
+    
+    tk.Label(we_ctrl, text='From:', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(10,3))
+    we_f = tk.Entry(we_ctrl, width=6, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat')
+    we_f.pack(side='left', padx=2)
+    we_f.insert(0, '2024')
+    
+    tk.Label(we_ctrl, text='To:', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(10,3))
+    we_t = tk.Entry(we_ctrl, width=6, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat')
+    we_t.pack(side='left', padx=2)
+    we_t.insert(0, '2050')
+    
+    we_lbl = tk.Label(we_ctrl, text='', font=('Segoe UI', 9, 'bold'), fg=C_YELLOW, bg=BG)
+
+    def update_we():
+        try:
+            amt = float(we_amt.get().replace(',', ''))
+            rate = float(we_inf.get())
+            yf = int(we_f.get())
+            yt = int(we_t.get())
+        except ValueError:
+            return
+            
+        hy = draw_wealth_erosion(we_ax, we_fig, we_canvas, amt, rate, yf, yt)
+        if hy:
+            we_lbl.config(text=f"Value halves by {hy}")
+            
+    ttk.Button(we_ctrl, text='Update Chart', command=update_we, width=14).pack(side='left', padx=12)
+    we_lbl.pack(side='left', padx=10)
+    
+    we_canvas = make_canvas(t6, we_fig)
+    update_we()
+
+    # ════════════════════════════════════════════════════════════════════════════
+    # TAB 7 — MULTI-COUNTRY INFLATION
+    # ════════════════════════════════════════════════════════════════════════════
+    t7 = ttk.Frame(notebook, padding=0)
+    notebook.add(t7, text='  Global Compare  ')
+
+    mc_fig = Figure(figsize=(9.4, 5.2), dpi=92)
+    mc_ax  = mc_fig.add_subplot(111)
+
+    mc_ctrl = tk.Frame(t7, bg=BG)
+    mc_ctrl.pack(fill='x', padx=14, pady=(12, 4))
+    
+    mc_vars = {}
+    countries = ["IND", "USA", "CHN", "DEU", "JPN", "GBR"]
+    for c in countries:
+        var = tk.BooleanVar(value=(c in ["IND", "USA", "CHN"]))
+        mc_vars[c] = var
+        chk = tk.Checkbutton(mc_ctrl, text=c, variable=var, bg=BG, fg=TEXT, selectcolor=CARD_BG, activebackground=BG, activeforeground=TEXT)
+        chk.pack(side='left', padx=4)
+        
+    tk.Label(mc_ctrl, text='From:', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(10,3))
+    mc_f = tk.Entry(mc_ctrl, width=6, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat')
+    mc_f.pack(side='left', padx=2)
+    mc_f.insert(0, '1990')
+    
+    tk.Label(mc_ctrl, text='To:', font=('Segoe UI', 9, 'bold'), fg=SUBTEXT, bg=BG).pack(side='left', padx=(10,3))
+    mc_t = tk.Entry(mc_ctrl, width=6, bg=BORDER, fg=TEXT, insertbackground=TEXT, bd=0, relief='flat')
+    mc_t.pack(side='left', padx=2)
+    mc_t.insert(0, '2024')
+
+    def update_mc():
+        try:
+            yf = int(mc_f.get())
+            yt = int(mc_t.get())
+        except ValueError:
+            return
+            
+        selected = [c for c, var in mc_vars.items() if var.get()]
+        draw_multi_country_inflation(mc_ax, mc_fig, mc_canvas, multi_infl, selected, yf, yt)
+        
+    ttk.Button(mc_ctrl, text='Update Chart', command=update_mc, width=14).pack(side='left', padx=12)
+    
+    mc_canvas = make_canvas(t7, mc_fig)
+    update_mc()
+
     # Start background sync automatically on GUI startup
+
     def run_startup_sync():
         status_lbl.config(text="Status: Syncing cache database in background...", fg=C_YELLOW)
         
@@ -2012,6 +2523,17 @@ def get_metadata():
                 "max": row["max_yr"]
             }
 
+    # Map country-specific policy rate series into a unified policy_rate indicator
+    policy_ranges = {}
+    if "fred_in_repo_rate" in indicator_ranges and "IND" in indicator_ranges["fred_in_repo_rate"]:
+        policy_ranges["IND"] = indicator_ranges["fred_in_repo_rate"]["IND"]
+    if "fred_us_funds_rate" in indicator_ranges and "USA" in indicator_ranges["fred_us_funds_rate"]:
+        policy_ranges["USA"] = indicator_ranges["fred_us_funds_rate"]["USA"]
+    if "fred_eu_deposit_rate" in indicator_ranges and "DEU" in indicator_ranges["fred_eu_deposit_rate"]:
+        policy_ranges["DEU"] = indicator_ranges["fred_eu_deposit_rate"]["DEU"]
+    if policy_ranges:
+        indicator_ranges["policy_rate"] = policy_ranges
+
     return {
         "years": years,
         "inflation_years": infl_years_list,
@@ -2029,13 +2551,25 @@ def get_metadata():
 @app.get("/api/series")
 def get_series(country: str, indicator: str, start_year: int, end_year: int):
     db = EconomyDatabase(DATA_DIR)
+    
+    actual_indicator = indicator
+    if indicator == "policy_rate":
+        if country == "IND":
+            actual_indicator = "fred_in_repo_rate"
+        elif country == "USA":
+            actual_indicator = "fred_us_funds_rate"
+        elif country == "DEU":
+            actual_indicator = "fred_eu_deposit_rate"
+        else:
+            return []
+            
     with db.get_connection() as conn:
         cursor = conn.execute("""
             SELECT year as Year, value as Value, source
             FROM validated_series
             WHERE series_id = ? AND country = ? AND year BETWEEN ? AND ?
             ORDER BY year ASC
-        """, (indicator, country, start_year, end_year))
+        """, (actual_indicator, country, start_year, end_year))
         return [dict(row) for row in cursor.fetchall()]
 
 @app.get("/api/basket")
@@ -2175,6 +2709,116 @@ def get_validation():
         "manifest": db.get_manifest(),
         "anomalies": db.get_anomalies()
     }
+
+@app.get("/api/real-rates")
+def get_real_rates(country: str = "IND"):
+    """Returns nominal rate, inflation rate, and real rate for a given country."""
+    db = EconomyDatabase(DATA_DIR)
+    series_map = {"IND": "fred_in_repo_rate", "USA": "fred_us_funds_rate", "DEU": "fred_eu_deposit_rate"}
+    if country not in series_map:
+        return {"error": "Unsupported country"}
+        
+    nominal = db.get_validated_series(series_map[country], country)
+    inflation = db.get_validated_series("wb_inflation_rate", country)
+    if not nominal or not inflation:
+        return {"error": "Data not found"}
+        
+    nom_dict = {r["Year"]: r["Value"] for r in nominal}
+    inf_dict = {r["Year"]: r["Value"] for r in inflation}
+    
+    years = sorted(set(nom_dict.keys()).intersection(inf_dict.keys()))
+    return {
+        "country": country,
+        "data": [
+            {
+                "year": y, 
+                "nominal_rate": nom_dict[y], 
+                "inflation_rate": inf_dict[y],
+                "real_rate": round(nom_dict[y] - inf_dict[y], 2)
+            } for y in years
+        ]
+    }
+
+@app.get("/api/wealth-erosion")
+def get_wealth_erosion(amount: float = 1000000.0, inflation_rate: float = 6.5, yr_from: int = 2024, yr_to: int = 2050):
+    """Calculates purchasing power erosion over time."""
+    years = list(range(yr_from, yr_to + 1))
+    decay = [amount / ((1 + inflation_rate/100) ** (y - yr_from)) for y in years]
+    return {
+        "initial_amount": amount,
+        "inflation_rate": inflation_rate,
+        "data": [{"year": y, "purchasing_power": round(d, 2)} for y, d in zip(years, decay)]
+    }
+
+@app.get("/api/inflation-compare")
+def get_inflation_compare(countries: str = "IND,USA,CHN"):
+    """Returns inflation data for multiple countries for comparison."""
+    db = EconomyDatabase(DATA_DIR)
+    c_list = [c.strip() for c in countries.split(",")]
+    
+    result = {}
+    for c in c_list:
+        data = db.get_validated_series("wb_inflation_rate", c)
+        if data:
+            result[c] = {r["Year"]: r["Value"] for r in data}
+            
+    return result
+
+
+@app.get("/api/nfo/current")
+def get_nfo_current():
+    records = cache_mgr.get("amfi_nfo")
+    return records if records is not None else []
+
+@app.get("/api/nfo/versions")
+def get_nfo_versions():
+    return cache_mgr.get_version_history("amfi_nfo")
+
+@app.get("/api/nfo/version/{version_file}")
+def get_nfo_version(version_file: str):
+    safe_name = os.path.basename(version_file)
+    if not safe_name.endswith(".json") or ".." in safe_name:
+        return {"error": "Invalid file name"}
+    path = os.path.join(cache_mgr.versions_dir, "amfi_nfo", safe_name)
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"error": "Version file not found"}
+
+
+@app.get("/api/gov/current/{dataset}")
+def get_gov_current(dataset: str):
+    if dataset not in DATA_SOURCES or not dataset.startswith("goi_"):
+        return {"error": "Invalid dataset"}
+    records = cache_mgr.get(dataset)
+    return records if records is not None else []
+
+@app.get("/api/gov/versions/{dataset}")
+def get_gov_versions(dataset: str):
+    if dataset not in DATA_SOURCES or not dataset.startswith("goi_"):
+        return {"error": "Invalid dataset"}
+    return cache_mgr.get_version_history(dataset)
+
+@app.get("/api/gov/version/{dataset}/{version_file}")
+def get_gov_version(dataset: str, version_file: str):
+    if dataset not in DATA_SOURCES or not dataset.startswith("goi_"):
+        return {"error": "Invalid dataset"}
+    safe_name = os.path.basename(version_file)
+    if not safe_name.endswith(".json") or ".." in safe_name:
+        return {"error": "Invalid file name"}
+    path = os.path.join(cache_mgr.versions_dir, dataset, safe_name)
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"error": "Version file not found"}
+
+@app.post("/api/gov/sync/{dataset}")
+def post_gov_sync(dataset: str):
+    if dataset not in DATA_SOURCES or not dataset.startswith("goi_"):
+        return {"error": "Invalid dataset"}
+    changed = cache_mgr.sync_dataset(dataset)
+    return {"status": "success", "changed": changed}
+
 
 @app.post("/api/sync")
 def trigger_api_sync():

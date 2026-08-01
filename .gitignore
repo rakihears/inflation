@@ -6,3 +6,8 @@ wsl/
 api_sync.log
 inflation_basiclocal/**/__pycache__/
 inflation_basiclocal/**/*.pyc
+data/cache/
+data/versions/
+*.db
+*.db-journal
+data/goi_*.json
